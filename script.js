@@ -214,7 +214,7 @@ function initSim(bgTexture) {
     const gui = new GUI({ title: "Black Hole Controls" });
     const physicsFolder = gui.addFolder('Physics');
     physicsFolder.add(uniforms.uGravity, 'value', 0.0, 10.0).name('Gravity Strength');
-    physicsFolder.open();
+    physicsFolder.close();
 
     const discFolder = gui.addFolder('Accretion Disc');
     discFolder.add(uniforms.uDiscRadiusMin, 'value', 1.1, 4.0).name('Inner Radius');
@@ -225,7 +225,7 @@ function initSim(bgTexture) {
     discFolder.addColor(params, 'color').name('Disc Color').onChange((val) => {
         uniforms.uDiscColor.value.setHex(val);
     });
-    discFolder.open();
+    discFolder.close();
 
     const clock = new THREE.Clock();
     const cameraDir = new THREE.Vector3();
