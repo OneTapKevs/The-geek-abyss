@@ -13,12 +13,17 @@ renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.0)); 
 document.body.appendChild(renderer.domElement);
 
+/*
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.dampingFactor = 0.05;
 controls.enablePan = false;
 controls.minDistance = 2.5; 
 controls.maxDistance = 20;
+*/
+const controls = new OrbitControls(camera, renderer.domElement);
+
+controls.enabled = false;
 
 const vertexShader = `
     varying vec2 vUv;
@@ -183,6 +188,12 @@ textureLoader.load(
 );
 
 function initSim(bgTexture) {
+
+    const cameraTarget = new THREE.Vector3(0, 0, 0);
+    const cameraRadius = 8;
+    const cameraHeight = 2;
+    const cameraSpeed = 0.001;
+
     const geometry = new THREE.PlaneGeometry(2, 2);
 
     const uniforms = {
@@ -211,7 +222,7 @@ function initSim(bgTexture) {
     const mesh = new THREE.Mesh(geometry, material);
     scene.add(mesh);
 
-    const gui = new GUI({ title: "Black Hole Controls" });
+    const gui = new GUI({ autoPlace: false  });
     const physicsFolder = gui.addFolder('Physics');
     physicsFolder.add(uniforms.uGravity, 'value', 0.0, 10.0).name('Gravity Strength');
     physicsFolder.close();
@@ -232,25 +243,37 @@ function initSim(bgTexture) {
     const cameraUp = new THREE.Vector3();
     const cameraRight = new THREE.Vector3();
 
-    function animate() {
-        requestAnimationFrame(animate);
-        controls.update();
+function animate() {
+    requestAnimationFrame(animate);
 
-        uniforms.iTime.value = clock.getElapsedTime();
-        uniforms.iCameraPos.value.copy(camera.position);
+    const t = clock.getElapsedTime();
 
-        camera.getWorldDirection(cameraDir);
-        cameraDir.normalize();
-        cameraRight.crossVectors(cameraDir, camera.up).normalize();
-        cameraUp.crossVectors(cameraRight, cameraDir).normalize();
+    // Rotación lenta de la cámara
+    const angle = t * cameraSpeed;
 
-        uniforms.iCameraDir.value.copy(cameraDir);
-        uniforms.iCameraUp.value.copy(cameraUp);
-        uniforms.iCameraRight.value.copy(cameraRight);
+    camera.position.x = Math.sin(angle) * cameraRadius;
+    camera.position.z = Math.cos(angle) * cameraRadius;
+    camera.position.y = cameraHeight;
 
-        renderer.render(scene, camera);
-    }
-    animate();
+    camera.lookAt(cameraTarget);
+
+    uniforms.iTime.value = t;
+    uniforms.iCameraPos.value.copy(camera.position);
+
+    camera.getWorldDirection(cameraDir);
+    cameraDir.normalize();
+
+    cameraRight.crossVectors(cameraDir, camera.up).normalize();
+    cameraUp.crossVectors(cameraRight, cameraDir).normalize();
+
+    uniforms.iCameraDir.value.copy(cameraDir);
+    uniforms.iCameraUp.value.copy(cameraUp);
+    uniforms.iCameraRight.value.copy(cameraRight);
+
+    renderer.render(scene, camera);
+}
+
+animate();
 }
 
 window.addEventListener('resize', () => {
