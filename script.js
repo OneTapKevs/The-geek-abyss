@@ -1,0 +1,263 @@
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GUI } from 'three/addons/libs/lil-gui.module.min.js';
+
+const TEXTURE_URL = 'https://i2.pickpik.com/photos/262/155/756/space-panorama-all-fantasy-51c4aa2a90eef5824032a3a4ce1e900d.jpg';
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+camera.position.set(0, 2, 8);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.0)); 
+document.body.appendChild(renderer.domElement);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.05;
+controls.enablePan = false;
+controls.minDistance = 2.5; 
+controls.maxDistance = 20;
+
+const vertexShader = `
+    varying vec2 vUv;
+    void main() {
+        vUv = uv;
+        gl_Position = vec4(position, 1.0);
+    }
+`;
+
+const fragmentShader = `
+    uniform float iTime;
+    uniform vec2 iResolution;
+    uniform sampler2D iChannel0;
+    uniform vec3 iCameraPos;
+    uniform vec3 iCameraDir;
+    uniform vec3 iCameraUp;
+    uniform vec3 iCameraRight;
+    
+    uniform float uGravity;
+    uniform float uDiscRadiusMin;
+    uniform float uDiscRadiusMax;
+    uniform float uDiscIntensity;
+    uniform vec3 uDiscColor;
+
+    varying vec2 vUv;
+
+    #define MAX_STEPS 40
+    #define MAX_DIST 30.0
+    #define PI 3.14159265
+
+    float hash(vec2 p) {
+        p = 50.0 * fract(p * 0.3183099 + vec2(0.71, 0.113));
+        return -1.0 + 2.0 * fract(p.x * p.y * (p.x + p.y));
+    }
+
+    float noise(vec2 p) {
+        vec2 i = floor(p);
+        vec2 f = fract(p);
+        vec2 u = f * f * (3.0 - 2.0 * f);
+        return mix(mix(hash(i + vec2(0.0, 0.0)), hash(i + vec2(1.0, 0.0)), u.x),
+                   mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
+    }
+
+    float fbm(vec2 p) {
+        float f = 0.0;
+        float m = 0.5;
+        for (int i = 0; i < 2; i++) {
+            f += m * noise(p);
+            p *= 2.0;
+            m *= 0.5;
+        }
+        return f;
+    }
+
+    vec3 getBackground(vec3 dir) {
+        vec2 uv = vec2(0.5 + atan(dir.z, dir.x) / (2.0 * PI), 0.5 - asin(dir.y) / PI);
+        return texture2D(iChannel0, uv).rgb;
+    }
+
+    void main() {
+        vec2 uv = vUv * 2.0 - 1.0;
+        uv.x *= iResolution.x / iResolution.y;
+
+        vec3 ro = iCameraPos;
+        vec3 rd = normalize(iCameraDir + uv.x * iCameraRight + uv.y * iCameraUp);
+
+        vec3 col = vec3(0.0);
+        vec3 p = ro;
+        vec3 dir = rd;
+        
+        float accumulatedGlow = 0.0;
+        bool hitBlackHole = false;
+        
+        for(int i = 0; i < MAX_STEPS; i++) {
+            float dist = length(p);
+
+            if(dist < 1.0) {
+                hitBlackHole = true;
+                col = vec3(0.0);
+                break;
+            }
+            
+            if(dist > MAX_DIST) {
+                break; 
+            }
+
+            float force = uGravity / (dist * dist);
+            vec3 accel = -normalize(p) * force;
+            
+            dir = normalize(dir + accel * 0.2); 
+            p += dir * 0.4; 
+
+            float distToPlane = abs(p.y);
+            float radius = length(p.xz);
+            
+            if(distToPlane < 0.2 && radius > uDiscRadiusMin && radius < uDiscRadiusMax) {
+                float angle = atan(p.z, p.x);
+                vec2 noiseUv = vec2(radius * 3.0, angle * 2.0 + iTime * (1.5/radius)); 
+                
+                float density = fbm(noiseUv);
+                
+                float fade = smoothstep(uDiscRadiusMin, uDiscRadiusMin + 0.5, radius) * smoothstep(uDiscRadiusMax, uDiscRadiusMax - 1.0, radius);
+                float vFade = smoothstep(0.2, 0.0, distToPlane);
+
+                float glow = density * fade * vFade * uDiscIntensity * 0.15; 
+                accumulatedGlow += glow;
+            }
+        }
+
+        if (!hitBlackHole) {
+            col = getBackground(dir);
+        }
+
+        col += accumulatedGlow * uDiscColor;
+
+        gl_FragColor = vec4(col, 1.0);
+    }
+`;
+
+const textureLoader = new THREE.TextureLoader();
+textureLoader.crossOrigin = 'Anonymous'; 
+
+textureLoader.load(
+    TEXTURE_URL, 
+    function(texture) {
+        document.getElementById('loading').style.display = 'none';
+        texture.wrapS = THREE.RepeatWrapping;
+        texture.wrapT = THREE.ClampToEdgeWrapping;
+        texture.minFilter = THREE.LinearFilter;
+        texture.magFilter = THREE.LinearFilter;
+        initSim(texture);
+    },
+    undefined, 
+    function(err) {
+        document.getElementById('loading').innerText = "Network Error. Generating Starfield...";
+        
+        const canvas = document.createElement('canvas');
+        canvas.width = 1024;
+        canvas.height = 512;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, 0, 1024, 512);
+        ctx.fillStyle = '#FFFFFF';
+        for(let i=0; i<600; i++) {
+            const x = Math.random() * 1024;
+            const y = Math.random() * 512;
+            const size = Math.random() * 1.5;
+            ctx.beginPath();
+            ctx.arc(x, y, size, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        const dummyTex = new THREE.CanvasTexture(canvas);
+        dummyTex.wrapS = THREE.RepeatWrapping;
+        dummyTex.wrapT = THREE.ClampToEdgeWrapping;
+        
+        setTimeout(() => {
+             document.getElementById('loading').style.display = 'none';
+             initSim(dummyTex);
+        }, 500);
+    }
+);
+
+function initSim(bgTexture) {
+    const geometry = new THREE.PlaneGeometry(2, 2);
+
+    const uniforms = {
+        iTime: { value: 0 },
+        iResolution: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) },
+        iChannel0: { value: bgTexture },
+        iCameraPos: { value: new THREE.Vector3() },
+        iCameraDir: { value: new THREE.Vector3() },
+        iCameraUp: { value: new THREE.Vector3() },
+        iCameraRight: { value: new THREE.Vector3() },
+        uGravity: { value: 3.0 },
+        uDiscRadiusMin: { value: 2.5 },
+        uDiscRadiusMax: { value: 6.0 },
+        uDiscIntensity: { value: 1.5 },
+        uDiscColor: { value: new THREE.Color(0.0, 0.0, 0.0) }
+    };
+
+    const material = new THREE.ShaderMaterial({
+        vertexShader: vertexShader,
+        fragmentShader: fragmentShader,
+        uniforms: uniforms,
+        depthWrite: false,
+        depthTest: false
+    });
+
+    const mesh = new THREE.Mesh(geometry, material);
+    scene.add(mesh);
+
+    const gui = new GUI({ title: "Black Hole Controls" });
+    const physicsFolder = gui.addFolder('Physics');
+    physicsFolder.add(uniforms.uGravity, 'value', 0.0, 10.0).name('Gravity Strength');
+    physicsFolder.open();
+
+    const discFolder = gui.addFolder('Accretion Disc');
+    discFolder.add(uniforms.uDiscRadiusMin, 'value', 1.1, 4.0).name('Inner Radius');
+    discFolder.add(uniforms.uDiscRadiusMax, 'value', 4.0, 10.0).name('Outer Radius');
+    discFolder.add(uniforms.uDiscIntensity, 'value', 0.0, 10.0).name('Brightness');
+    
+    const params = { color: 0xff9933 }; 
+    discFolder.addColor(params, 'color').name('Disc Color').onChange((val) => {
+        uniforms.uDiscColor.value.setHex(val);
+    });
+    discFolder.open();
+
+    const clock = new THREE.Clock();
+    const cameraDir = new THREE.Vector3();
+    const cameraUp = new THREE.Vector3();
+    const cameraRight = new THREE.Vector3();
+
+    function animate() {
+        requestAnimationFrame(animate);
+        controls.update();
+
+        uniforms.iTime.value = clock.getElapsedTime();
+        uniforms.iCameraPos.value.copy(camera.position);
+
+        camera.getWorldDirection(cameraDir);
+        cameraDir.normalize();
+        cameraRight.crossVectors(cameraDir, camera.up).normalize();
+        cameraUp.crossVectors(cameraRight, cameraDir).normalize();
+
+        uniforms.iCameraDir.value.copy(cameraDir);
+        uniforms.iCameraUp.value.copy(cameraUp);
+        uniforms.iCameraRight.value.copy(cameraRight);
+
+        renderer.render(scene, camera);
+    }
+    animate();
+}
+
+window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    if(scene.children.length > 0) {
+        scene.children[0].material.uniforms.iResolution.value.set(window.innerWidth, window.innerHeight);
+    }
+});
