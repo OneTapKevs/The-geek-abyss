@@ -11,7 +11,9 @@ camera.position.set(0, 2, 8);
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.0)); 
-document.body.appendChild(renderer.domElement);
+renderer.domElement.id = 'blackhole-bg';
+renderer.domElement.setAttribute('aria-hidden', 'true');
+document.body.prepend(renderer.domElement);
 
 /*
 const controls = new OrbitControls(camera, renderer.domElement);
@@ -47,6 +49,7 @@ const fragmentShader = `
     uniform float uDiscRadiusMax;
     uniform float uDiscIntensity;
     uniform vec3 uDiscColor;
+    uniform vec2 uOffset;   // desplazamiento del agujero negro en pantalla (descentrado)
 
     varying vec2 vUv;
 
@@ -86,6 +89,7 @@ const fragmentShader = `
     void main() {
         vec2 uv = vUv * 2.0 - 1.0;
         uv.x *= iResolution.x / iResolution.y;
+        uv -= uOffset;
 
         vec3 ro = iCameraPos;
         vec3 rd = normalize(iCameraDir + uv.x * iCameraRight + uv.y * iCameraUp);
@@ -187,6 +191,65 @@ textureLoader.load(
     }
 );
 
+// ---------------------------------------------------------------------------
+// Velocidad global del agujero negro.
+// Toda la animación (cámara orbitando + tiempo del shader) avanza con
+// `blackHoleSpeed.current`. Las interacciones sólo cambian el objetivo y la
+// velocidad se acerca a él de forma suave (ease-in / ease-out), sin reiniciar
+// nunca la animación.
+// ---------------------------------------------------------------------------
+const SPEED_BASE = 1.0;     // velocidad normal
+const SPEED_HOVER = 6.0;    // extra ligero mientras el cursor está encima
+const SPEED_CLICK = 70.0;   // extra al hacer clic / tocar
+const CLICK_HOLD = 0.25;    // segundos a máxima aceleración tras el clic
+const CLICK_DECAY = 1.1;    // segundos (constante de tiempo) para volver a la normalidad
+const RISE_RATE = 2.6;      // qué tan rápido acelera (más alto = más rápido)
+const FALL_RATE = 1.2;      // qué tan rápido desacelera
+
+export const blackHoleSpeed = {
+    current: SPEED_BASE,
+    hovering: 0,
+    kick: 0,
+    kickHold: 0,
+    boost() { this.kick = 1; this.kickHold = CLICK_HOLD; },
+    update(dt) {
+        if (this.kickHold > 0) this.kickHold -= dt;
+        else this.kick *= Math.exp(-dt / CLICK_DECAY);
+        const target = SPEED_BASE + SPEED_HOVER * this.hovering + SPEED_CLICK * this.kick;
+        const rate = target > this.current ? RISE_RATE : FALL_RATE;
+        this.current += (target - this.current) * (1 - Math.exp(-dt * rate));
+        return this.current;
+    }
+};
+
+// Delegación de eventos: cualquier elemento con [data-boost] acelera el fondo.
+// pointerdown cubre ratón, lápiz y pantallas táctiles.
+document.addEventListener('pointerdown', (e) => {
+    if (e.target.closest && e.target.closest('[data-boost]')) blackHoleSpeed.boost();
+}, { passive: true });
+document.addEventListener('keydown', (e) => {
+    if ((e.key === 'Enter' || e.key === ' ') && document.activeElement?.closest?.('[data-boost]')) blackHoleSpeed.boost();
+});
+document.addEventListener('pointerover', (e) => {
+    if (e.pointerType === 'mouse' && e.target.closest?.('[data-boost]')) blackHoleSpeed.hovering = 1;
+});
+document.addEventListener('pointerout', (e) => {
+    const from = e.target.closest?.('[data-boost]');
+    const to = e.relatedTarget?.closest?.('[data-boost]');
+    if (from && !to) blackHoleSpeed.hovering = 0;
+});
+document.addEventListener('focusin', (e) => { if (e.target.closest?.('[data-boost]')) blackHoleSpeed.hovering = 1; });
+document.addEventListener('focusout', () => { blackHoleSpeed.hovering = 0; });
+
+// Posición del agujero negro: a la derecha en pantallas anchas (la lista va a
+// la izquierda) y hacia arriba en pantallas verticales (la lista va abajo).
+function computeOffset(target) {
+    const aspect = window.innerWidth / window.innerHeight;
+    if (aspect >= 1) target.set(Math.min(0.42 * aspect, 0.75), 0.06);
+    else target.set(0.06, 0.55);
+    return target;
+}
+
 function initSim(bgTexture) {
 
     const cameraTarget = new THREE.Vector3(0, 0, 0);
@@ -208,7 +271,8 @@ function initSim(bgTexture) {
         uDiscRadiusMin: { value: 2.5 },
         uDiscRadiusMax: { value: 6.0 },
         uDiscIntensity: { value: 1.5 },
-        uDiscColor: { value: new THREE.Color(0.0, 0.0, 0.0) }
+        uDiscColor: { value: new THREE.Color(0.0, 0.0, 0.0) },
+        uOffset: { value: computeOffset(new THREE.Vector2()) }
     };
 
     const material = new THREE.ShaderMaterial({
@@ -243,10 +307,15 @@ function initSim(bgTexture) {
     const cameraUp = new THREE.Vector3();
     const cameraRight = new THREE.Vector3();
 
+let simTime = 0;     // tiempo de simulación acumulado (nunca se reinicia)
+
 function animate() {
     requestAnimationFrame(animate);
 
-    const t = clock.getElapsedTime();
+    // dt limitado para que al volver a la pestaña no haya saltos
+    const dt = Math.min(clock.getDelta(), 0.1);
+    simTime += dt * blackHoleSpeed.update(dt);
+    const t = simTime;
 
     // Rotación lenta de la cámara
     const angle = t * cameraSpeed;
@@ -282,5 +351,6 @@ window.addEventListener('resize', () => {
     renderer.setSize(window.innerWidth, window.innerHeight);
     if(scene.children.length > 0) {
         scene.children[0].material.uniforms.iResolution.value.set(window.innerWidth, window.innerHeight);
+        computeOffset(scene.children[0].material.uniforms.uOffset.value);
     }
 });

@@ -1,0 +1,17 @@
+[Unit]
+Description=The Geek Abyss - monitor de estado (Drive / Minecraft)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+EnvironmentFile=/etc/geek-abyss/status-api.env
+ExecStart=/usr/bin/python3 /opt/geek-abyss/status-api/status_server.py
+Restart=on-failure
+DynamicUser=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

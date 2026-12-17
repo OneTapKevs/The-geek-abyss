@@ -1,7 +1,18 @@
-<!DOCTYPE html> 
+<!DOCTYPE html>
+<html lang="es">
     <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         <title>The Geek Abyss</title>
-        <script src="script.js"></script>
+        <meta name="description" content="The Geek Abyss: comunidad, servidores y estado de los proyectos.">
+        <meta name="theme-color" content="#04050a">
+
+        <!-- URL pública del backend de estado (status-api/). Vacío = aún no configurado. -->
+        <meta name="status-api" content="">
+
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
         <link rel="stylesheet" href="style.css">
 
         <script type="importmap">
@@ -13,31 +24,91 @@
         }
         </script>
         <script type="module" src="script.js"></script>
-        
+        <script type="module" src="status.js"></script>
     </head>
 
     <body>
-        
-        <h1>The Geek Abyss server support/The Geek Abyss web de soporte</h1>
-        <li>
-            <ul>
-                <li>Discord</li>
-                <li>Drive</li>
-                <li>Servers</li>
-                <li>Ofertas</li>
-                <li>Próximamente</li>
-            </ul>
-        </li>
-        <p>Lorem ipsum dolor, sit amet consectetur adipisicing elit. Nulla possimus nesciunt perspiciatis ipsa ullam corporis saepe, tempora amet dolorem facere autem maiores, ut provident voluptate at asperiores. Doloribus, iure provident.</p>
+        <main class="panel">
+            <header class="panel__header">
+                <p class="eyebrow">The Geek Abyss</p>
+                <h1>Server support <span>·</span> Web de soporte</h1>
+                <p class="lede">Comunidad, servidores y el estado de los proyectos en marcha.</p>
+            </header>
 
-        <p>Oa mogeko</p>
+            <nav aria-label="Secciones">
+                <ul class="nav-list">
+                    <li>
+                        <a class="nav-item" data-boost href="https://discord.gg/uwkueKTesE" target="_blank" rel="noopener noreferrer">
+                            <span class="nav-item__icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24"><path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8.5A1.5 1.5 0 0 1 19 17H10l-4.5 3.5V17H5a1.5 1.5 0 0 1-1.5-1.5V7A1.5 1.5 0 0 1 5 5.5Z"/><circle cx="9" cy="11.25" r="1"/><circle cx="15" cy="11.25" r="1"/></svg>
+                            </span>
+                            <span class="nav-item__text">
+                                <span class="nav-item__title">Discord</span>
+                                <span class="nav-item__meta">Únete a la comunidad</span>
+                            </span>
+                            <span class="nav-item__arrow" aria-hidden="true">↗</span>
+                        </a>
+                    </li>
+
+                    <li>
+                        <div class="nav-item" data-boost tabindex="0" data-service="drive">
+                            <span class="nav-item__icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24"><path d="M4 7.5 6 4.5h12l2 3"/><rect x="3.5" y="7.5" width="17" height="12" rx="1.5"/><path d="M7.5 15.5h4"/><circle cx="16.5" cy="15.5" r="0.9"/></svg>
+                            </span>
+                            <span class="nav-item__text">
+                                <span class="nav-item__title">Drive</span>
+                                <span class="nav-item__meta" data-detail>Almacenamiento en la nube</span>
+                            </span>
+                            <span class="status" data-state="checking" role="status" aria-live="polite">
+                                <span class="status__dot" aria-hidden="true"></span>
+                                <span class="status__label">Comprobando…</span>
+                            </span>
+                        </div>
+                    </li>
+
+                    <li>
+                        <div class="nav-item" data-boost tabindex="0" data-service="minecraft">
+                            <span class="nav-item__icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24"><path d="M12 3.5 19.5 7.75v8.5L12 20.5l-7.5-4.25v-8.5Z"/><path d="M4.5 7.75 12 12l7.5-4.25M12 12v8.5"/></svg>
+                            </span>
+                            <span class="nav-item__text">
+                                <span class="nav-item__title">Minecraft Server</span>
+                                <span class="nav-item__meta" data-detail>Servidor de la comunidad</span>
+                            </span>
+                            <span class="status" data-state="checking" role="status" aria-live="polite">
+                                <span class="status__dot" aria-hidden="true"></span>
+                                <span class="status__label">Comprobando…</span>
+                            </span>
+                        </div>
+                    </li>
+
+                    <li>
+                        <div class="nav-item" data-boost tabindex="0">
+                            <span class="nav-item__icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24"><path d="M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7l8.3 8.3a1 1 0 0 1 0 1.4l-7.3 7.3a1 1 0 0 1-1.4 0Z"/><circle cx="8" cy="8" r="1.3"/></svg>
+                            </span>
+                            <span class="nav-item__text">
+                                <span class="nav-item__title">Ofertas</span>
+                            </span>
+                        </div>
+                    </li>
+
+                    <li>
+                        <div class="nav-item" data-boost tabindex="0">
+                            <span class="nav-item__icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+                            </span>
+                            <span class="nav-item__text">
+                                <span class="nav-item__title">Próximamente</span>
+                            </span>
+                        </div>
+                    </li>
+                </ul>
+            </nav>
+
+            <p class="panel__footer" data-updated aria-live="polite"></p>
+        </main>
 
         <div id="loading">Saluda a mogeko si ves esto</div>
-       
-
-
-
     </body>
-
-    
-<html>
+</html>
