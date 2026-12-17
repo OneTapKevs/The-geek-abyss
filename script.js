@@ -241,12 +241,12 @@ document.addEventListener('pointerout', (e) => {
 document.addEventListener('focusin', (e) => { if (e.target.closest?.('[data-boost]')) blackHoleSpeed.hovering = 1; });
 document.addEventListener('focusout', () => { blackHoleSpeed.hovering = 0; });
 
-// Posición del agujero negro: a la derecha en pantallas anchas (la lista va a
-// la izquierda) y hacia arriba en pantallas verticales (la lista va abajo).
+// Posición del agujero negro: abajo a la derecha en pantallas anchas (el panel
+// de Discord va a la izquierda) y abajo en pantallas verticales.
 function computeOffset(target) {
     const aspect = window.innerWidth / window.innerHeight;
-    if (aspect >= 1) target.set(Math.min(0.42 * aspect, 0.75), 0.06);
-    else target.set(0.06, 0.55);
+    if (aspect >= 1) target.set(Math.min(0.3 * aspect, 0.6), -0.22);
+    else target.set(0.0, -0.5);
     return target;
 }
 
