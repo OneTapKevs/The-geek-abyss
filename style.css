@@ -68,7 +68,6 @@ body {
     gap: 0.1rem;
     padding: 0.85rem 1rem 0.7rem;
     background: linear-gradient(180deg, rgba(23, 26, 33, 0.96), rgba(27, 40, 56, 0.9));
-    box-shadow: 0 1px 0 rgba(102, 192, 244, 0.12);
 }
 
 .brand {
@@ -121,7 +120,7 @@ body {
 }
 
 .discord-card {
-    width: min(520px, calc(100vw - 2rem));
+    width: min(clamp(340px, 34vw, 520px), calc(100vw - 2rem));
     padding: 0;
     text-shadow: 0 2px 18px rgba(0, 0, 0, 0.85);
 }
@@ -136,7 +135,6 @@ body {
     width: 72px;
     height: 72px;
     border-radius: var(--radius);
-    box-shadow: 0 0 0 1px rgba(102, 192, 244, 0.3);
 }
 
 .discord-card h2 {
@@ -261,28 +259,12 @@ body {
 
 a.nav-item { cursor: pointer; }
 
-/* barra lateral de selección */
-.nav-item::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    width: 3px;
-    background: var(--sel);
-    transform: scaleY(0);
-    transition: transform 0.2s ease;
-}
-
 .nav-item:hover,
 .nav-item:focus-visible {
     background: linear-gradient(90deg, var(--sel-a) 0%, var(--sel-b) 100%);
     color: #fff;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 0 18px -4px rgba(102, 192, 244, 0.55);
+    box-shadow: 0 0 18px -4px rgba(102, 192, 244, 0.55);
 }
-
-.nav-item:hover::before,
-.nav-item:focus-visible::before { transform: scaleY(1); }
 
 .nav-item:active { filter: brightness(1.12); }
 
@@ -293,15 +275,13 @@ a.nav-item { cursor: pointer; }
     display: grid;
     place-items: center;
     border-radius: 2px;
-    background: linear-gradient(135deg, rgba(102, 192, 244, 0.22), rgba(23, 26, 33, 0.6));
-    box-shadow: inset 0 0 0 1px rgba(102, 192, 244, 0.18);
+    background: rgba(0, 0, 0, 0.25);
     transition: background 0.2s ease, box-shadow 0.2s ease;
 }
 
 .nav-item:hover .nav-item__icon,
 .nav-item:focus-visible .nav-item__icon {
     background: rgba(255, 255, 255, 0.16);
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
 }
 
 .nav-item__icon svg {
