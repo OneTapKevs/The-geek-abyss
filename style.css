@@ -666,6 +666,37 @@ body[data-view="drive"] .panel__footer { display: none; }
 
 .server-card[data-state="soon"] .server-card__status { color: var(--sel); }
 
+/* ---------- Easter egg: el agujero negro se come la web ---------- */
+.topbar, .navbar, .hero {
+    transition: transform 2.4s cubic-bezier(.55, 0, .9, .4), opacity 2.2s ease-in, filter 2.4s ease-in;
+}
+body.is-eaten .topbar,
+body.is-eaten .navbar,
+body.is-eaten .hero {
+    transform: scale(0.05) rotate(25deg);
+    transform-origin: 50% 55vh;
+    opacity: 0;
+    filter: blur(6px);
+    pointer-events: none;
+}
+
+.oiia {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: grid;
+    place-items: center;
+    background: #000;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+}
+.oiia.is-on { opacity: 1; }
+.oiia img {
+    width: min(60vw, 320px);
+    height: auto;
+    image-rendering: auto;
+}
+
 /* ---------- Pantallas medianas: la barra se desplaza en horizontal ---------- */
 @media (max-width: 1100px) {
     .nav-list {
@@ -699,6 +730,8 @@ body[data-view="drive"] .panel__footer { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
     .server-card, .discord-card, .server-carousel .server-card[data-enter] { animation: none; }
+    .topbar, .navbar, .hero { transition: opacity 0.6s ease; }
+    body.is-eaten .topbar, body.is-eaten .navbar, body.is-eaten .hero { transform: none; filter: none; }
     .nav-item, .nav-item__arrow, .status { transition: none; }
     .status__dot, .status__dot::after { animation: none !important; }
 }

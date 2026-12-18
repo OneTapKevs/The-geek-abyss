@@ -248,6 +248,12 @@ document.addEventListener('focusout', () => { blackHoleSpeed.hovering = 0; });
 // En las vistas "Server" y "Drive" el agujero negro se desplaza a la izquierda para dejar
 // sitio al panel del servidor, con una transición suave (ver animate()).
 let currentView = 'home';
+// Easter egg (easter.js): mientras "come" la web, el agujero negro se centra y crece
+let eating = false;
+document.addEventListener('geekabyss:eat', (e) => {
+    eating = Boolean(e.detail?.active);
+    blackHoleSpeed.boost();
+});
 document.addEventListener('geekabyss:view', (e) => {
     currentView = e.detail?.view || 'home';
     blackHoleSpeed.boost();
@@ -255,7 +261,9 @@ document.addEventListener('geekabyss:view', (e) => {
 
 function computeOffset(target) {
     const aspect = window.innerWidth / window.innerHeight;
-    if (currentView === 'soon') {
+    if (eating) {
+        target.set(0.0, 0.0);
+    } else if (currentView === 'soon') {
         target.set(0.0, -0.2);             // "Próximamente": centrado bajo la barra
     } else if (currentView === 'server' || currentView === 'drive') {
         if (aspect >= 1) target.set(-Math.min(0.42 * aspect, 0.8), -0.15);
@@ -325,6 +333,7 @@ function initSim(bgTexture) {
 
 const offsetTarget = new THREE.Vector2();
 const ZOOM_SOON = 2.5;
+const ZOOM_EAT = 40;   // easter egg: el horizonte de sucesos cubre toda la pantalla
 let simTime = 0;     // tiempo de simulación acumulado (nunca se reinicia)
 
 function animate() {
@@ -340,8 +349,10 @@ function animate() {
     // y crece hasta ocupar casi toda la pantalla en "Próximamente"
     // en pantallas verticales se reduce para que no tape todo (depende del ancho)
     const aspectNow = window.innerWidth / window.innerHeight;
-    const zoomTarget = currentView === 'soon' ? ZOOM_SOON * Math.min(1, aspectNow * 1.15) : 1.0;
-    uniforms.uZoom.value += (zoomTarget - uniforms.uZoom.value) * (1 - Math.exp(-dt * 1.6));
+    const zoomTarget = eating ? ZOOM_EAT
+        : currentView === 'soon' ? ZOOM_SOON * Math.min(1, aspectNow * 1.15) : 1.0;
+    if (eating) blackHoleSpeed.hovering = 1;
+    uniforms.uZoom.value += (zoomTarget - uniforms.uZoom.value) * (1 - Math.exp(-dt * (eating ? 0.9 : 1.6)));
     const t = simTime;
 
     // Rotación lenta de la cámara
