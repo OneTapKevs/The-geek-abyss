@@ -25,9 +25,12 @@ function setState(key, state, label, detail) {
     el.querySelector('[data-detail]').textContent = detail ?? defaultDetail[key];
 }
 
-function renderUnavailable(reason) {
+function renderUnavailable(reason, easterEgg = false) {
     for (const key of Object.keys(items)) setState(key, 'unknown', 'Sin datos');
-    if (updatedEl) updatedEl.textContent = reason;
+    if (updatedEl) {
+        updatedEl.textContent = reason;
+        updatedEl.classList.toggle('is-faint', easterEgg);
+    }
 }
 
 function render(data) {
@@ -52,6 +55,7 @@ function render(data) {
     }
 
     if (updatedEl) {
+        updatedEl.classList.remove('is-faint');
         const when = data?.checked_at ? new Date(data.checked_at * 1000) : new Date();
         updatedEl.textContent = `Estado comprobado a las ${when.toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })}`;
     }
@@ -59,7 +63,7 @@ function render(data) {
 
 async function refresh() {
     if (!API_BASE) {
-        renderUnavailable('Monitor de estado sin configurar.');
+        renderUnavailable('Si lees esto saluda a mogeko', true);
         return;
     }
     const ctrl = new AbortController();
