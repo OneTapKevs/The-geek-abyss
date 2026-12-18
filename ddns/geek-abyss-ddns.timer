@@ -1,9 +1,9 @@
 [Unit]
-Description=Revisar la IP pública cada 5 minutos
+Description=Revisar la IP pública cada 8 horas
 
 [Timer]
 OnBootSec=1min
-OnUnitActiveSec=5min
+OnUnitActiveSec=8h
 Persistent=true
 
 [Install]

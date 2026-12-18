@@ -20,4 +20,4 @@ systemctl daemon-reload
 systemctl start geek-abyss-ddns.service || true
 journalctl -u geek-abyss-ddns.service -n 5 --no-pager -o cat
 systemctl enable --now geek-abyss-ddns.timer
-echo "Actualizador activo: revisa la IP cada 5 minutos."
+echo "Actualizador activo: revisa la IP cada 8 horas (y al encender)."

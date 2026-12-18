@@ -3,7 +3,7 @@
 DNS dinámico para Cloudflare (The Geek Abyss).
 
 Mantiene un registro A (por defecto mc.geek-abyss.com) apuntando a la IP pública
-actual de la laptop. Pensado para ejecutarse cada pocos minutos con un timer de
+actual de la laptop. Pensado para ejecutarse cada 8 horas (y al arrancar) con un timer de
 systemd. Sólo usa la librería estándar de Python 3.
 
 Configuración por variables de entorno (ver ddns.env.example):
