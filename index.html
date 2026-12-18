@@ -13,7 +13,7 @@
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
-        <link rel="stylesheet" href="style.css?v=20261218">
+        <link rel="stylesheet" href="style.css">
 
         <script type="importmap">
         {
@@ -23,15 +23,16 @@
         }
         }
         </script>
-        <script type="module" src="script.js?v=20261218"></script>
-        <script type="module" src="status.js?v=20261218"></script>
-        <script type="module" src="discord.js?v=20261218"></script>
+        <script type="module" src="script.js"></script>
+        <script type="module" src="status.js"></script>
+        <script type="module" src="discord.js"></script>
     </head>
 
     <body>
         <header class="topbar">
-            <h1 class="brand">The Geek Abyss</h1>
-            <p class="brand__tag">Server support · Web de soporte</p>
+            <!-- Título para buscadores (SEO): oculto a la vista, visible para Google y lectores de pantalla -->
+            <h1 class="visually-hidden">The Geek Abyss server support / The Geek Abyss web de soporte</h1>
+            <p class="brand" aria-hidden="true">The Geek Abyss</p>
         </header>
 
         <nav class="navbar" aria-label="Secciones">
@@ -130,9 +131,9 @@
                 <p class="discord-card__note" data-discord-note></p>
             </section>
 
-            <p class="panel__footer" data-updated aria-live="polite">Holi</p>
+            <p class="panel__footer" data-updated aria-live="polite"></p>
         </main>
 
-        <div id="loading">Saluda a mogeko si ves esto</div>
+        <div id="loading">Puto el que lo lea</div>
     </body>
 </html>
