@@ -31,6 +31,10 @@ body {
     color: var(--text);
     font-family: var(--font-body);
     -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
 }
 
 /* Fondo: canvas del agujero negro fijo detrás de todo */
@@ -104,9 +108,11 @@ body {
     z-index: 2;
     display: flex;
     flex-direction: column;
+    flex: 1;
+    justify-content: center;   /* centrado vertical en el espacio bajo la barra */
     align-items: flex-start;
     gap: 0.8rem;
-    padding: clamp(2rem, 8vh, 5rem) 0 2rem clamp(1rem, 9vw, 11rem);
+    padding: 2rem 0 2rem clamp(1rem, 9vw, 11rem);
 }
 
 .eyebrow {
@@ -125,11 +131,16 @@ body {
     text-shadow: 0 2px 18px rgba(0, 0, 0, 0.85);
 }
 
+.discord-card { text-align: center; }
+
 .discord-card__head {
     display: flex;
+    flex-direction: column;
     align-items: center;
     gap: 0.8rem;
 }
+
+.discord-card .stat dt { justify-content: center; }
 
 .discord-card__icon {
     width: 72px;
@@ -191,7 +202,7 @@ body {
     display: block;
     padding: 0.9rem 1rem;
     border-radius: var(--radius);
-    background: rgba(255, 255, 255, 0.08);
+    background: linear-gradient(90deg, var(--sel-a), var(--sel-b));
     color: #fff;
     font-family: var(--font-display);
     font-size: 0.95rem;
@@ -205,7 +216,7 @@ body {
 
 .discord-card__cta:hover,
 .discord-card__cta:focus-visible {
-    background: rgba(255, 255, 255, 0.18);
+    background: linear-gradient(90deg, #8fd3fa, #5a98bd);
     color: #fff;
     outline: none;
 }
@@ -404,6 +415,8 @@ a.nav-item { cursor: pointer; }
     font-size: 0.72rem;
     color: var(--text-faint);
     letter-spacing: 0.02em;
+    width: min(clamp(360px, 36vw, 560px), calc(100vw - 2rem));
+    text-align: center;
 }
 
 /* ---------- Pantallas medianas: la barra se desplaza en horizontal ---------- */
