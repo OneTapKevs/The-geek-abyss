@@ -603,6 +603,8 @@ body[data-view="drive"] .panel__footer { display: none; }
     color: var(--text-dim);
 }
 
+.server-card__updated:empty { display: none; }
+
 .server-card__updated {
     margin: 0.7rem 0 0;
     font-size: 0.72rem;

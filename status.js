@@ -75,10 +75,9 @@ function render(data) {
     }));
     list.hidden = names.length === 0;
 
-    const when = data?.checked_at ? new Date(data.checked_at * 1000) : new Date();
-    const updated = `Comprobado a las ${when.toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })}`;
-    setText('updated', updated);
-    renderDrive(data?.drive, updated);
+    // Sin hora de comprobación (a petición); sólo se muestra texto si hay un error.
+    setText('updated', '');
+    renderDrive(data?.drive, '');
 }
 
 async function refresh() {
