@@ -32,11 +32,15 @@ document.querySelectorAll('[data-view-toggle]').forEach((el) => {
     });
 });
 
-// "The Geek Abyss" en la barra superior: vuelve a la vista inicial
+// "Discord" y "The Geek Abyss" en la barra superior: vuelven a la vista inicial
+function goHome(e) {
+    e.preventDefault();
+    if (body.dataset.view !== 'home') setView('home');
+}
 document.querySelectorAll('[data-view-home]').forEach((el) => {
-    el.addEventListener('click', (e) => {
-        e.preventDefault();
-        if (body.dataset.view !== 'home') setView('home');
+    el.addEventListener('click', goHome);
+    el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') goHome(e);
     });
 });
 
