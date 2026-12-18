@@ -691,9 +691,12 @@ body.is-eaten .hero {
     transition: opacity 0.6s ease;
 }
 .oiia.is-on { opacity: 1; }
+/* el video cubre toda la pantalla (recortando lo que sobre) */
 .oiia__video {
-    width: min(96vw, 170vh);
-    height: auto;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    object-fit: cover;
 }
 
 /* ---------- Pantallas medianas: la barra se desplaza en horizontal ---------- */

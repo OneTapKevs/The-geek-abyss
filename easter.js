@@ -12,7 +12,7 @@ const VIDEO_SRC = 'assets/oiia.mp4';
 // Chroma key: cuánto más verde que rojo/azul debe ser un píxel para borrarlo
 const KEY_SOFT = 28;           // empieza a volverse transparente
 const KEY_HARD = 70;           // totalmente transparente
-const RENDER_W = 960;          // resolución a la que se procesa el video
+const RENDER_W = 1280;          // resolución a la que se procesa el video
 
 const body = document.body;
 const overlay = document.querySelector('[data-oiia]');
