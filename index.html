@@ -124,6 +124,12 @@
                 <p class="discord-card__note" data-discord-note></p>
             </section>
 
+            <div class="server-carousel" data-carousel hidden>
+                <div class="server-carousel__tabs" role="tablist" aria-label="Servidores">
+                    <button type="button" role="tab" data-boost data-slide-to="0" aria-controls="server-card">Minecraft</button>
+                    <button type="button" role="tab" data-boost data-slide-to="1" aria-controls="drive-card">Drive</button>
+                    <button type="button" role="tab" data-boost data-slide-to="2" aria-controls="zomboid-card">Project Zomboid</button>
+                </div>
             <section class="server-card" id="server-card" aria-labelledby="server-title" data-server data-state="checking" hidden>
                 <button class="server-card__close" type="button" data-view-close aria-label="Volver">✕</button>
                 <p class="eyebrow">Servidor de Minecraft</p>
@@ -175,6 +181,22 @@
                 </button>
                 <p class="server-card__updated" data-drive-updated></p>
             </section>
+            <section class="server-card" id="zomboid-card" aria-labelledby="zomboid-title" data-state="soon" hidden>
+                <button class="server-card__close" type="button" data-view-close aria-label="Volver">✕</button>
+                <p class="eyebrow">Servidor de Project Zomboid</p>
+                <h2 id="zomboid-title">Project Zomboid</h2>
+                <p class="server-card__status">
+                    <span class="server-card__dot" aria-hidden="true"></span>
+                    <span>Próximamente</span>
+                </p>
+                <p class="server-card__text">Servidor cooperativo de supervivencia para la comunidad. Todavía se está preparando: aquí verás su estado cuando esté en línea.</p>
+                <button class="server-card__address" type="button" disabled>
+                    <span>Dirección</span>
+                    <strong>Próximamente</strong>
+                </button>
+            </section>
+                <p class="server-carousel__hint" aria-hidden="true">Desliza o usa la rueda para cambiar de servidor</p>
+            </div>
 
             <p class="panel__footer">si lees esto saluda a mogeko</p>
         </main>
