@@ -664,13 +664,6 @@ body[data-view="drive"] .panel__footer { display: none; }
     color: #fff;
 }
 
-.server-carousel__hint {
-    margin: 0;
-    font-size: 0.75rem;
-    color: var(--text-faint);
-    text-align: center;
-}
-
 .server-card[data-state="soon"] .server-card__status { color: var(--sel); }
 
 /* ---------- Pantallas medianas: la barra se desplaza en horizontal ---------- */
