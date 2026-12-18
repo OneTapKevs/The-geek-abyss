@@ -17,8 +17,8 @@
     --sel-b: rgba(65, 122, 155, 0.78);
     --title: #c7d5e0;
     --header-bg: rgba(23, 26, 33, 0.94);   /* mismo color para las dos barras de cabecera */
-    --font-display: "Space Grotesk", system-ui, sans-serif;
-    --font-body: "Inter", system-ui, sans-serif;
+    --font-display: "Roboto", system-ui, sans-serif;   /* títulos */
+    --font-body: "Lora", Georgia, serif;               /* resto del texto */
 }
 
 * { box-sizing: border-box; }
@@ -157,7 +157,7 @@ body {
 .discord-card__icon {
     width: 72px;
     height: 72px;
-    border-radius: var(--radius);
+    border-radius: 16px;
 }
 
 .discord-card h2 {
