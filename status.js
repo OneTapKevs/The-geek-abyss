@@ -20,6 +20,7 @@ function setState(key, state, label, detail) {
     const el = items[key];
     if (!el) return;
     const pill = el.querySelector('.status');
+    if (!pill) return;
     pill.dataset.state = state;
     pill.querySelector('.status__label').textContent = label;
     el.querySelector('[data-detail]').textContent = detail ?? defaultDetail[key];
