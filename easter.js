@@ -6,14 +6,17 @@ const CLICKS_NEEDED = 5;
 const MAX_GAP_MS = 700;        // tiempo máximo entre clics para contarlos seguidos
 const SWALLOW_MS = 2600;       // lo que tarda el agujero en "comerse" la web
 const SHOW_MS = 20_000;        // tiempo que se queda el gato
-const AUDIO_SRC = 'assets/oiia.mp3';
+// Música: video oficial de W&W "OIIA OIIA (Spinning Cat)" en YouTube, incrustado
+// de forma invisible (solo se oye). Se quita al terminar, lo que corta el sonido.
+const YT_ID = 'IxX_QHay02M';
+const YT_SRC = `https://www.youtube-nocookie.com/embed/${YT_ID}?autoplay=1&controls=0&loop=1&playlist=${YT_ID}&playsinline=1&rel=0`;
 
 const body = document.body;
 const overlay = document.querySelector('[data-oiia]');
 let clicks = 0;
 let lastClick = 0;
 let running = false;
-let audio = null;
+let player = null;
 
 // ¿El clic cae sobre el agujero negro? (en "Próximamente" está centrado y grande)
 function onHole(e) {
@@ -45,25 +48,24 @@ async function start() {
     if (!overlay) return;
     running = true;
 
-    // Se prepara la música ahora, dentro del clic, para que el navegador deje reproducirla
-    audio = new Audio(AUDIO_SRC);
-    audio.loop = true;
-    audio.preload = 'auto';
-
     eat(true);
     body.classList.add('is-eaten');
     await wait(SWALLOW_MS);
 
     overlay.hidden = false;
     requestAnimationFrame(() => overlay.classList.add('is-on'));
-    audio.play().catch(() => { /* sin archivo de audio o bloqueado: solo el gif */ });
+    player = document.createElement('iframe');
+    player.className = 'oiia__player';
+    player.src = YT_SRC;
+    player.allow = 'autoplay; encrypted-media';
+    player.title = 'OIIA OIIA';
+    player.tabIndex = -1;
+    overlay.append(player);
     await wait(SHOW_MS);
 
     overlay.classList.remove('is-on');
-    if (audio) {
-        audio.pause();
-        audio = null;
-    }
+    player?.remove();
+    player = null;
     eat(false);
     body.classList.remove('is-eaten');
     await wait(800);
