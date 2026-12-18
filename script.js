@@ -243,9 +243,20 @@ document.addEventListener('focusout', () => { blackHoleSpeed.hovering = 0; });
 
 // Posición del agujero negro: abajo a la derecha en pantallas anchas (el panel
 // de Discord va a la izquierda) y abajo en pantallas verticales.
+// En la vista "Server" el agujero negro se desplaza a la izquierda para dejar
+// sitio al panel del servidor, con una transición suave (ver animate()).
+let currentView = 'home';
+document.addEventListener('geekabyss:view', (e) => {
+    currentView = e.detail?.view || 'home';
+    blackHoleSpeed.boost();
+});
+
 function computeOffset(target) {
     const aspect = window.innerWidth / window.innerHeight;
-    if (aspect >= 1) target.set(Math.min(0.3 * aspect, 0.6), -0.22);
+    if (currentView === 'server') {
+        if (aspect >= 1) target.set(-Math.min(0.42 * aspect, 0.8), -0.15);
+        else target.set(0.0, 0.55);
+    } else if (aspect >= 1) target.set(Math.min(0.3 * aspect, 0.6), -0.22);
     else target.set(0.0, -0.5);
     return target;
 }
@@ -307,6 +318,7 @@ function initSim(bgTexture) {
     const cameraUp = new THREE.Vector3();
     const cameraRight = new THREE.Vector3();
 
+const offsetTarget = new THREE.Vector2();
 let simTime = 0;     // tiempo de simulación acumulado (nunca se reinicia)
 
 function animate() {
@@ -315,6 +327,10 @@ function animate() {
     // dt limitado para que al volver a la pestaña no haya saltos
     const dt = Math.min(clock.getDelta(), 0.1);
     simTime += dt * blackHoleSpeed.update(dt);
+
+    // Desplazamiento suave del agujero negro hacia su posición objetivo
+    computeOffset(offsetTarget);
+    uniforms.uOffset.value.lerp(offsetTarget, 1 - Math.exp(-dt * 2.2));
     const t = simTime;
 
     // Rotación lenta de la cámara
@@ -351,6 +367,5 @@ window.addEventListener('resize', () => {
     renderer.setSize(window.innerWidth, window.innerHeight);
     if(scene.children.length > 0) {
         scene.children[0].material.uniforms.iResolution.value.set(window.innerWidth, window.innerHeight);
-        computeOffset(scene.children[0].material.uniforms.uOffset.value);
     }
 });

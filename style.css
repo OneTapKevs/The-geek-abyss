@@ -430,6 +430,164 @@ a.nav-item { cursor: pointer; }
     text-align: center;
 }
 
+/* ---------- Vista "Server": panel del servidor de Minecraft ---------- */
+[hidden] { display: none !important; }
+
+body[data-view="server"] .hero {
+    align-items: flex-end;
+    padding-right: clamp(1rem, 9vw, 11rem);
+}
+
+body[data-view="server"] .panel__footer { display: none; }
+
+.nav-item[aria-pressed="true"] {
+    background: linear-gradient(90deg, var(--sel-a) 0%, var(--sel-b) 100%);
+    color: #fff;
+}
+.nav-item[aria-pressed="true"] .nav-item__title { color: #fff; }
+.nav-item[aria-pressed="true"] .nav-item__icon svg { stroke: #fff; }
+
+.server-card {
+    position: relative;
+    width: min(clamp(380px, 40vw, 600px), calc(100vw - 2rem));
+    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.85);
+    animation: panel-in 0.5s cubic-bezier(.2, .8, .2, 1);
+}
+
+.discord-card { animation: panel-in 0.5s cubic-bezier(.2, .8, .2, 1); }
+
+@keyframes panel-in {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: none; }
+}
+
+.server-card h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(2rem, 4vw, 3rem);
+    line-height: 1.1;
+    color: #fff;
+}
+
+.server-card__close {
+    position: absolute;
+    top: -0.4rem;
+    right: 0;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: var(--radius);
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text-dim);
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+.server-card__close:hover,
+.server-card__close:focus-visible { background: rgba(255, 255, 255, 0.18); color: #fff; outline: none; }
+
+.server-card__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0.8rem 0 0;
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--unknown);
+}
+
+.server-card__dot {
+    position: relative;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.server-card[data-state="online"] .server-card__status { color: var(--online); }
+.server-card[data-state="offline"] .server-card__status { color: var(--offline); }
+.server-card[data-state="online"] .server-card__dot::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: currentColor;
+    animation: pulse 2.2s ease-out infinite;
+}
+
+.server-card__stats {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr;
+    gap: 10px;
+    margin: 1.4rem 0;
+}
+
+.server-card .stat dd small {
+    font-size: 0.45em;
+    color: var(--text-dim);
+    font-weight: 500;
+}
+
+.stat dd.stat__text {
+    font-size: clamp(1.3rem, 2.2vw, 1.7rem);
+    line-height: 1.6;
+}
+
+.server-card__players {
+    list-style: none;
+    margin: 0 0 1.2rem;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.server-card__players li {
+    padding: 0.3rem 0.6rem;
+    border-radius: var(--radius);
+    background: rgba(255, 255, 255, 0.08);
+    font-size: 0.8rem;
+    color: var(--title);
+}
+
+.server-card__address {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    width: 100%;
+    padding: 0.9rem 1rem;
+    border: 0;
+    border-radius: var(--radius);
+    background: linear-gradient(90deg, var(--sel-a), var(--sel-b));
+    color: #fff;
+    font-family: var(--font-display);
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+.server-card__address:hover,
+.server-card__address:focus-visible { background: linear-gradient(90deg, #8fd3fa, #5a98bd); outline: none; }
+
+.server-card__address span {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    opacity: 0.85;
+}
+.server-card__address strong { flex: 1; font-size: 1.05rem; font-weight: 600; }
+.server-card__address em { font-style: normal; font-size: 0.78rem; opacity: 0.9; }
+
+.server-card__updated {
+    margin: 0.7rem 0 0;
+    font-size: 0.72rem;
+    color: var(--text-faint);
+}
+
 /* ---------- Pantallas medianas: la barra se desplaza en horizontal ---------- */
 @media (max-width: 1100px) {
     .nav-list {
@@ -448,6 +606,9 @@ a.nav-item { cursor: pointer; }
         padding: 1.5rem 1rem calc(1.5rem + env(safe-area-inset-bottom));
     }
     .panel__footer { text-align: center; }
+    body[data-view="server"] .hero { align-items: center; padding-right: 1rem; }
+    .server-card__stats { grid-template-columns: 1fr 1fr; }
+    .server-card__stats .stat--online { grid-column: 1 / -1; }
 }
 
 @media (max-width: 380px) {
@@ -457,6 +618,7 @@ a.nav-item { cursor: pointer; }
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .server-card, .discord-card { animation: none; }
     .nav-item, .nav-item__arrow, .status { transition: none; }
     .status__dot, .status__dot::after { animation: none !important; }
 }

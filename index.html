@@ -8,7 +8,7 @@
         <meta name="theme-color" content="#04050a">
 
         <!-- URL pública del backend de estado (status-api/). Vacío = aún no configurado. -->
-        <meta name="status-api" content="">
+        <meta name="status-api" content="https://status.geek-abyss.com">
 
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -26,6 +26,7 @@
         <script type="module" src="script.js"></script>
         <script type="module" src="status.js"></script>
         <script type="module" src="discord.js"></script>
+        <script type="module" src="view.js"></script>
     </head>
 
     <body>
@@ -63,7 +64,7 @@
                 </li>
 
                 <li>
-                    <div class="nav-item" data-boost tabindex="0">
+                    <div class="nav-item" data-boost data-view-toggle="server" role="button" tabindex="0" aria-pressed="false" aria-controls="server-card">
                         <span class="nav-item__icon" aria-hidden="true">
                             <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="6.5" rx="1.2"/><rect x="4" y="13.5" width="16" height="6.5" rx="1.2"/><circle cx="7.5" cy="7.25" r="0.9"/><circle cx="7.5" cy="16.75" r="0.9"/></svg>
                         </span>
@@ -104,7 +105,7 @@
                     <img class="discord-card__icon" data-discord-icon alt="" width="48" height="48" hidden>
                     <div>
                         <p class="eyebrow">Comunidad en Discord</p>
-                        <h2 id="discord-title" data-discord-name>The abyss</h2>
+                        <h2 id="discord-title" data-discord-name>The Geek Abyss</h2>
                     </div>
                 </div>
 
@@ -123,7 +124,41 @@
                 <p class="discord-card__note" data-discord-note></p>
             </section>
 
-            <p class="panel__footer" data-updated aria-live="polite"></p>
+            <section class="server-card" id="server-card" aria-labelledby="server-title" data-server data-state="checking" hidden>
+                <button class="server-card__close" type="button" data-view-close aria-label="Volver">✕</button>
+                <p class="eyebrow">Servidor de Minecraft</p>
+                <h2 id="server-title" data-mc-motd>Abyss Server</h2>
+                <p class="server-card__status" role="status" aria-live="polite">
+                    <span class="server-card__dot" aria-hidden="true"></span>
+                    <span data-mc-state>Comprobando…</span>
+                </p>
+
+                <dl class="server-card__stats">
+                    <div class="stat stat--online">
+                        <dt>Jugadores</dt>
+                        <dd><span data-mc-players>–</span><small data-mc-max></small></dd>
+                    </div>
+                    <div class="stat">
+                        <dt>Versión</dt>
+                        <dd class="stat__text" data-mc-version>–</dd>
+                    </div>
+                    <div class="stat">
+                        <dt>Ping</dt>
+                        <dd class="stat__text" data-mc-latency>–</dd>
+                    </div>
+                </dl>
+
+                <ul class="server-card__players" data-mc-sample hidden></ul>
+
+                <button class="server-card__address" type="button" data-boost data-copy="mc.geek-abyss.com">
+                    <span>Dirección</span>
+                    <strong>mc.geek-abyss.com</strong>
+                    <em data-copy-label>Copiar</em>
+                </button>
+                <p class="server-card__updated" data-mc-updated></p>
+            </section>
+
+            <p class="panel__footer">si lees esto saluda a mogeko</p>
         </main>
 
         <div id="loading">Puto el que lo lea</div>

@@ -27,7 +27,7 @@ async function refresh() {
         card.dataset.state = 'ok';
 
         const guild = data.guild;
-        if (guild?.name) el('name').textContent = guild.name;
+        // El nombre del panel se deja como está en el HTML ("The Geek Abyss").
         if (guild?.id && guild?.icon) {
             const icon = el('icon');
             icon.src = `https://cdn.discordapp.com/icons/${guild.id}/${guild.icon}.png?size=96`;

@@ -83,6 +83,31 @@ def _packet(packet_id: int, payload: bytes = b"") -> bytes:
     return _varint(len(body)) + body
 
 
+def _motd_raw(desc) -> str:
+    if isinstance(desc, str):
+        return desc
+    if isinstance(desc, dict):
+        return str(desc.get("text", "")) + "".join(_motd_raw(x) for x in desc.get("extra", []) or [])
+    if isinstance(desc, list):
+        return "".join(_motd_raw(x) for x in desc)
+    return ""
+
+
+def _motd_text(desc) -> str:
+    """Texto plano del MOTD (puede venir como cadena o como componente JSON)."""
+    text = _motd_raw(desc)
+    # quitar códigos de color "§x"
+    out, skip = [], False
+    for ch in text:
+        if skip:
+            skip = False
+        elif ch == "\u00a7":
+            skip = True
+        else:
+            out.append(ch)
+    return "".join(out).strip()
+
+
 def query_minecraft(host: str, port: int, timeout: float) -> dict:
     start = time.monotonic()
     try:
@@ -103,11 +128,17 @@ def query_minecraft(host: str, port: int, timeout: float) -> dict:
             info = json.loads(raw.decode("utf-8"))
         players = info.get("players") or {}
         version = info.get("version") or {}
+        sample = [
+            str(p.get("name"))[:32] for p in (players.get("sample") or [])
+            if isinstance(p, dict) and p.get("name")
+        ][:12]
         return {
             "online": True,
+            "motd": _motd_text(info.get("description"))[:120],
             "players": {
                 "online": int(players.get("online", 0)),
                 "max": int(players.get("max", 0)),
+                "sample": sample,
             },
             "version": version.get("name"),
             "latency_ms": round((time.monotonic() - start) * 1000),
