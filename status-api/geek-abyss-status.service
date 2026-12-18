@@ -1,10 +1,12 @@
 [Unit]
-Description=The Geek Abyss - monitor de estado (Drive / Minecraft)
+Description=The Geek Abyss - monitor de estado (Drive / Minecraft / anuncios)
 After=network-online.target
 Wants=network-online.target
 
 [Service]
 EnvironmentFile=/etc/geek-abyss/status-api.env
+# Token del bot de Discord (solo lectura). El "-" lo hace opcional.
+EnvironmentFile=-/etc/geek-abyss/discord.env
 ExecStart=/usr/bin/python3 /opt/geek-abyss/status-api/status_server.py
 Restart=on-failure
 DynamicUser=yes

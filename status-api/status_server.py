@@ -5,19 +5,26 @@ Backend de estado de The Geek Abyss.
 Se ejecuta en la laptop Debian (sólo librería estándar de Python 3, sin
 dependencias) y expone un único endpoint de lectura:
 
-    GET /status  ->  {"checked_at": ..., "drive": {...}, "minecraft": {...}}
+    GET /status         ->  {"checked_at": ..., "drive": {...}, "minecraft": {...}}
+    GET /announcements  ->  {"configured": ..., "messages": [...]}
 
 - Minecraft: consulta real con el protocolo "Server List Ping" (el mismo que usa
   la lista de servidores del juego) y devuelve jugadores conectados/máximo.
 - Drive: comprobación real del servicio (petición HTTP a DRIVE_URL o conexión
   TCP a DRIVE_HOST:DRIVE_PORT).
 
-No usa ni guarda credenciales. Configuración por variables de entorno
-(ver status-api/README.md y status-api.env.example).
+- Anuncios: últimos mensajes del canal de anuncios de Discord, leídos con un
+  bot de solo lectura. El token (DISCORD_BOT_TOKEN) vive únicamente en la
+  laptop, en /etc/geek-abyss/discord.env (permisos 600); nunca se envía al
+  navegador: la respuesta solo lleva el texto público de los mensajes.
+
+Configuración por variables de entorno (ver status-api/README.md y
+status-api.env.example).
 """
 
 import json
 import os
+import re
 import socket
 import struct
 import threading
@@ -40,6 +47,10 @@ DRIVE_HOST = os.environ.get("DRIVE_HOST", "127.0.0.1")
 DRIVE_PORT = int(os.environ.get("DRIVE_PORT", "0") or 0)
 CHECK_TIMEOUT = float(os.environ.get("CHECK_TIMEOUT", "3"))
 CACHE_SECONDS = float(os.environ.get("CACHE_SECONDS", "10"))
+DISCORD_BOT_TOKEN = os.environ.get("DISCORD_BOT_TOKEN", "").strip()
+ANNOUNCE_CHANNEL_ID = os.environ.get("ANNOUNCE_CHANNEL_ID", "").strip()
+ANNOUNCE_LIMIT = max(1, min(int(os.environ.get("ANNOUNCE_LIMIT", "10") or 10), 50))
+ANNOUNCE_CACHE_SECONDS = float(os.environ.get("ANNOUNCE_CACHE_SECONDS", "60"))
 
 
 # --------------------------------------------------------------------------
@@ -192,6 +203,112 @@ def get_status() -> dict:
         return data
 
 
+# --------------------------------------------------------------------------
+# Anuncios de Discord (bot de solo lectura)
+# https://discord.com/developers/docs/resources/message#get-channel-messages
+# --------------------------------------------------------------------------
+DISCORD_API = "https://discord.com/api/v10"
+_MENTION_USER = re.compile(r"<@!?(\d+)>")
+_MENTION_ROLE = re.compile(r"<@&(\d+)>")
+_MENTION_CHANNEL = re.compile(r"<#(\d+)>")
+_CUSTOM_EMOJI = re.compile(r"<a?:(\w+):\d+>")
+
+
+def _discord_get(path: str):
+    req = urllib.request.Request(
+        DISCORD_API + path,
+        headers={
+            "Authorization": f"Bot {DISCORD_BOT_TOKEN}",
+            "User-Agent": "DiscordBot (https://geek-abyss.com, 1.0)",
+        },
+    )
+    with urllib.request.urlopen(req, timeout=CHECK_TIMEOUT + 3) as res:
+        return json.loads(res.read().decode("utf-8"))
+
+
+def _clean_content(msg: dict) -> str:
+    """Cambia menciones y emojis con formato interno de Discord por texto legible."""
+    text = msg.get("content") or ""
+    names = {}
+    for u in msg.get("mentions") or []:
+        names[u.get("id")] = u.get("global_name") or u.get("username") or "usuario"
+    text = _MENTION_USER.sub(lambda m: "@" + names.get(m.group(1), "usuario"), text)
+    text = _MENTION_ROLE.sub("@rol", text)
+    text = _MENTION_CHANNEL.sub("#canal", text)
+    text = _CUSTOM_EMOJI.sub(lambda m: f":{m.group(1)}:", text)
+    # <t:...> (fechas de Discord) se dejan tal cual: la web las muestra en la hora local
+    return text.replace("@everyone", "@todos").replace("@here", "@aquí")
+
+
+def _public_message(msg: dict) -> dict:
+    author = msg.get("author") or {}
+    avatar = None
+    if author.get("id") and author.get("avatar"):
+        avatar = f"https://cdn.discordapp.com/avatars/{author['id']}/{author['avatar']}.png?size=64"
+    images = [
+        {"url": a.get("url"), "width": a.get("width"), "height": a.get("height")}
+        for a in msg.get("attachments") or []
+        if (a.get("content_type") or "").startswith("image/") and a.get("url")
+    ]
+    embeds = []
+    for e in msg.get("embeds") or []:
+        img = (e.get("image") or e.get("thumbnail") or {}).get("url")
+        if e.get("title") or e.get("description") or img:
+            embeds.append({
+                "title": e.get("title"),
+                "description": e.get("description"),
+                "url": e.get("url"),
+                "image": img,
+            })
+    return {
+        "id": msg.get("id"),
+        "author": author.get("global_name") or author.get("username") or "Discord",
+        "avatar": avatar,
+        "content": _clean_content(msg),
+        "timestamp": msg.get("timestamp"),
+        "edited": bool(msg.get("edited_timestamp")),
+        "images": images[:4],
+        "embeds": embeds[:3],
+    }
+
+
+_ann_cache = {"at": 0.0, "data": None, "retry_at": 0.0}
+_ann_lock = threading.Lock()
+
+
+def get_announcements() -> dict:
+    if not (DISCORD_BOT_TOKEN and ANNOUNCE_CHANNEL_ID):
+        return {"configured": False, "messages": []}
+    with _ann_lock:
+        now = time.time()
+        cached = _ann_cache["data"]
+        if cached and (now - _ann_cache["at"] < ANNOUNCE_CACHE_SECONDS or now < _ann_cache["retry_at"]):
+            return cached
+        try:
+            raw = _discord_get(f"/channels/{ANNOUNCE_CHANNEL_ID}/messages?limit={ANNOUNCE_LIMIT}")
+            messages = [
+                _public_message(m) for m in raw
+                if m.get("type") in (0, 19)          # mensajes normales y respuestas
+            ]
+            data = {"configured": True, "checked_at": int(now), "messages": messages}
+            _ann_cache.update(at=now, data=data, retry_at=0.0)
+            return data
+        except urllib.error.HTTPError as e:
+            if e.code == 429:
+                try:
+                    wait = float(json.loads(e.read().decode("utf-8")).get("retry_after", 5))
+                except (ValueError, OSError):
+                    wait = 5.0
+                _ann_cache["retry_at"] = now + wait
+            error = f"discord {e.code}"
+        except (OSError, ValueError) as e:
+            error = type(e).__name__
+        # Si Discord falla se siguen sirviendo los últimos mensajes reales obtenidos
+        if cached:
+            return dict(cached, stale=True)
+        return {"configured": True, "messages": [], "error": error}
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "GeekAbyssStatus/1.0"
     sys_version = ""
@@ -224,6 +341,8 @@ class Handler(BaseHTTPRequestHandler):
         path = self.path.split("?", 1)[0]
         if path == "/status":
             self._json(200, get_status())
+        elif path == "/announcements":
+            self._json(200, get_announcements())
         elif path == "/health":
             self._json(200, {"ok": True})
         else:

@@ -8,6 +8,7 @@
 
 const body = document.body;
 const discord = document.querySelector('[data-discord]');
+const news = document.getElementById('news-card');
 const carousel = document.querySelector('[data-carousel]');
 const slides = [
     { panel: document.getElementById('server-card'), view: 'server' },
@@ -68,6 +69,7 @@ function setView(view) {
     }
     body.dataset.view = next;
     if (discord) discord.hidden = next !== 'home';
+    if (news) news.hidden = next !== 'news';
 
     markNav(next);
     emit(next);

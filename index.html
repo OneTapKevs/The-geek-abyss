@@ -27,6 +27,7 @@
         <script type="module" src="status.js"></script>
         <script type="module" src="discord.js"></script>
         <script type="module" src="view.js"></script>
+        <script type="module" src="news.js"></script>
         <script type="module" src="easter.js"></script>
     </head>
 
@@ -65,7 +66,7 @@
                 </li>
 
                 <li>
-                    <div class="nav-item" data-boost tabindex="0">
+                    <div class="nav-item" data-boost data-view-toggle="news" role="button" tabindex="0" aria-pressed="false" aria-controls="news-card">
                         <span class="nav-item__icon" aria-hidden="true">
                             <svg viewBox="0 0 24 24"><path d="M3.5 10v4a1 1 0 0 0 1 1h2.5l7.5 4.5V4.5L7 9H4.5a1 1 0 0 0-1 1Z"/><path d="M7.5 15l1.3 4.6a1 1 0 0 0 1 .7h1"/><path d="M17.5 9.2a3.6 3.6 0 0 1 0 5.6"/><path d="M19.8 6.8a7 7 0 0 1 0 10.4"/></svg>
                         </span>
@@ -187,6 +188,14 @@
             </section>
             </div>
 
+            <section class="server-card news-card" id="news-card" aria-labelledby="news-title" data-news data-state="checking" hidden>
+                <button class="server-card__close" type="button" data-view-close aria-label="Volver">✕</button>
+                <p class="eyebrow">Discord · 『🔔』anuncios</p>
+                <h2 id="news-title">Anuncios</h2>
+                <p class="news-card__status" data-news-status role="status" aria-live="polite">Cargando anuncios…</p>
+                <ol class="news-list" data-news-list></ol>
+                <a class="news-card__more" data-boost href="https://discord.gg/uwkueKTesE" target="_blank" rel="noopener noreferrer">Ver en Discord <span aria-hidden="true">↗</span></a>
+            </section>
             <p class="panel__footer">si lees esto saluda a mogeko</p>
         </main>
 

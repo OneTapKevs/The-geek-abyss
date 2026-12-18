@@ -28,6 +28,37 @@ Ver `status-api.env.example`.
 | `DRIVE_URL` | vacío | URL HTTP local del servicio Drive (p. ej. `http://127.0.0.1:8080/`). |
 | `DRIVE_HOST` / `DRIVE_PORT` | `127.0.0.1` / `0` | Alternativa: comprobación TCP si Drive no es HTTP. |
 | `CACHE_SECONDS` | `10` | Caché para no consultar en cada visita. |
+| `DISCORD_BOT_TOKEN` | vacío | Token del bot (solo en `/etc/geek-abyss/discord.env`). |
+| `ANNOUNCE_CHANNEL_ID` | vacío | ID del canal de anuncios. |
+| `ANNOUNCE_LIMIT` / `ANNOUNCE_CACHE_SECONDS` | `10` / `60` | Cuántos mensajes y cuánto se guardan. |
+
+## Anuncios de Discord (`GET /announcements`)
+
+Devuelve los últimos mensajes del canal de anuncios para el panel "Anuncios" de
+la web. Los lee un **bot de Discord de solo lectura**; su token vive solo en la
+laptop, en `/etc/geek-abyss/discord.env` (permisos 600, lo carga systemd). Al
+navegador solo llega el texto público de los mensajes (autor, fecha, texto e
+imágenes), nunca el token.
+
+```
+GET /announcements
+{ "configured": true, "checked_at": 1797600000,
+  "messages": [ { "author": "...", "content": "...", "timestamp": "...", "images": [...], "embeds": [...] } ] }
+```
+
+Sin token configurado responde `{"configured": false, "messages": []}`. Los
+mensajes se guardan `ANNOUNCE_CACHE_SECONDS` (60 s) para no saturar a Discord, y
+si Discord falla se siguen sirviendo los últimos obtenidos.
+
+### Crear el bot (una sola vez)
+
+1. https://discord.com/developers/applications → **New Application**.
+2. **Bot** → activar **Message Content Intent** → **Reset Token** y copiarlo
+   (no pegarlo en ningún chat).
+3. **OAuth2 → URL Generator**: scope `bot`, permisos **View Channels** y
+   **Read Message History**. Abrir la URL y añadir el bot al servidor.
+4. En la laptop: `sudo bash install-announcements.sh` (pide el token oculto,
+   busca el canal con "anuncios" en el nombre y reinicia el servicio).
 
 ## Instalación propuesta (pendiente de aprobación)
 

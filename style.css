@@ -440,6 +440,7 @@ a.nav-item { cursor: pointer; }
 [hidden] { display: none !important; }
 
 body[data-view="drive"] .hero,
+body[data-view="news"] .hero,
 body[data-view="server"] .hero {
     align-items: flex-end;
     padding-right: clamp(1rem, 9vw, 11rem);
@@ -447,7 +448,8 @@ body[data-view="server"] .hero {
 
 body[data-view="soon"] .panel__footer,
 body[data-view="server"] .panel__footer,
-body[data-view="drive"] .panel__footer { display: none; }
+body[data-view="drive"] .panel__footer,
+body[data-view="news"] .panel__footer { display: none; }
 
 .nav-item[aria-pressed="true"] {
     background: linear-gradient(90deg, var(--sel-a) 0%, var(--sel-b) 100%);
@@ -666,6 +668,103 @@ body[data-view="drive"] .panel__footer { display: none; }
 
 .server-card[data-state="soon"] .server-card__status { color: var(--sel); }
 
+/* ---------- Panel de Anuncios (canal de anuncios de Discord) ---------- */
+.news-card__status {
+    margin: 0.8rem 0 0;
+    font-size: 0.95rem;
+    color: var(--text-dim);
+}
+.news-card__status:empty { display: none; }
+
+.news-list {
+    list-style: none;
+    margin: 1.2rem 0;
+    padding: 0 0.4rem 0 0;
+    max-height: min(52vh, 520px);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+}
+.news-list:empty { display: none; }
+
+.news-item {
+    padding: 0.9rem 1rem;
+    border-radius: var(--radius);
+    background: rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    text-shadow: none;
+}
+.news-item__head {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.5rem;
+}
+.news-item__avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    flex: none;
+}
+.news-item__author {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: #fff;
+}
+.news-item__date {
+    font-size: 0.75rem;
+    color: var(--text-faint);
+}
+.news-item__body {
+    font-size: 0.95rem;
+    line-height: 1.55;
+    color: var(--title);
+    overflow-wrap: anywhere;
+}
+.news-item__body p { margin: 0 0 0.45rem; }
+.news-item__body p:last-child { margin-bottom: 0; }
+.news-item__body h3, .news-item__body h4 {
+    margin: 0.3rem 0 0.4rem;
+    font-family: var(--font-display);
+    color: #fff;
+}
+.news-item__body code {
+    padding: 0.05rem 0.3rem;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.1);
+    font-size: 0.88em;
+}
+.news-item__body a { color: var(--sel); }
+.news-item__img {
+    display: block;
+    max-width: 100%;
+    max-height: 280px;
+    margin-top: 0.6rem;
+    border-radius: var(--radius);
+}
+.news-item__embed {
+    margin-top: 0.6rem;
+    padding: 0.5rem 0.7rem;
+    border-left: 3px solid var(--sel);
+    border-radius: var(--radius);
+    background: rgba(255, 255, 255, 0.05);
+}
+.news-card__more {
+    display: inline-flex;
+    gap: 0.4rem;
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--sel);
+    text-decoration: none;
+}
+.news-card__more:hover, .news-card__more:focus-visible { color: #fff; outline: none; }
+
 /* ---------- Easter egg: el agujero negro se come la web ---------- */
 .topbar, .navbar, .hero {
     transition: transform 2.4s cubic-bezier(.55, 0, .9, .4), opacity 2.2s ease-in, filter 2.4s ease-in;
@@ -718,6 +817,7 @@ body.is-eaten .hero {
     }
     .panel__footer { text-align: center; }
     body[data-view="server"] .hero,
+    body[data-view="news"] .hero,
     body[data-view="drive"] .hero { align-items: center; padding-right: 1rem; }
     .server-card__stats { grid-template-columns: 1fr 1fr; }
     .server-card__stats .stat--online { grid-column: 1 / -1; }

@@ -265,7 +265,7 @@ function computeOffset(target) {
         target.set(0.0, 0.0);
     } else if (currentView === 'soon') {
         target.set(0.0, -0.2);             // "Próximamente": centrado bajo la barra
-    } else if (currentView === 'server' || currentView === 'drive') {
+    } else if (currentView === 'server' || currentView === 'drive' || currentView === 'news') {
         if (aspect >= 1) target.set(-Math.min(0.42 * aspect, 0.8), -0.15);
         else target.set(0.0, 0.55);
     } else if (aspect >= 1) target.set(Math.min(0.3 * aspect, 0.6), -0.22);
