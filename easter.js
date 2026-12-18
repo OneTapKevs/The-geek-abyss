@@ -1,22 +1,28 @@
 // Easter egg: con "Próximamente" abierto, 5 clics seguidos sobre el agujero
-// negro hacen que se coma toda la web. Queda todo en negro, aparece el gato
-// OIIA con su música y a los 20 segundos la web vuelve a la normalidad.
+// negro hacen que se coma toda la web. Queda todo en negro, aparece el video
+// del gato OIIA (con el fondo verde borrado en vivo) con su música y a los
+// 20 segundos la web vuelve a la normalidad.
 
 const CLICKS_NEEDED = 5;
 const MAX_GAP_MS = 700;        // tiempo máximo entre clics para contarlos seguidos
 const SWALLOW_MS = 2600;       // lo que tarda el agujero en "comerse" la web
 const SHOW_MS = 20_000;        // tiempo que se queda el gato
-// Música: video oficial de W&W "OIIA OIIA (Spinning Cat)" en YouTube, incrustado
-// de forma invisible (solo se oye). Se quita al terminar, lo que corta el sonido.
-const YT_ID = 'IxX_QHay02M';
-const YT_SRC = `https://www.youtube-nocookie.com/embed/${YT_ID}?autoplay=1&controls=0&loop=1&playlist=${YT_ID}&playsinline=1&rel=0`;
+const VIDEO_SRC = 'assets/oiia.mp4';
+
+// Chroma key: cuánto más verde que rojo/azul debe ser un píxel para borrarlo
+const KEY_SOFT = 28;           // empieza a volverse transparente
+const KEY_HARD = 70;           // totalmente transparente
+const RENDER_W = 960;          // resolución a la que se procesa el video
 
 const body = document.body;
 const overlay = document.querySelector('[data-oiia]');
+const canvas = overlay?.querySelector('canvas');
+const ctx = canvas?.getContext('2d', { willReadFrequently: true });
 let clicks = 0;
 let lastClick = 0;
 let running = false;
-let player = null;
+let video = null;
+let drawing = false;
 
 // ¿El clic cae sobre el agujero negro? (en "Próximamente" está centrado y grande)
 function onHole(e) {
@@ -44,31 +50,73 @@ document.addEventListener('pointerdown', (e) => {
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const eat = (active) => document.dispatchEvent(new CustomEvent('geekabyss:eat', { detail: { active } }));
 
+// Dibuja el cuadro actual del video quitando el verde
+function drawFrame() {
+    if (!drawing || !video) return;
+    if (video.readyState >= 2 && video.videoWidth) {
+        const w = RENDER_W;
+        const h = Math.round(RENDER_W * video.videoHeight / video.videoWidth);
+        if (canvas.width !== w || canvas.height !== h) {
+            canvas.width = w;
+            canvas.height = h;
+        }
+        ctx.drawImage(video, 0, 0, w, h);
+        const img = ctx.getImageData(0, 0, w, h);
+        const px = img.data;
+        for (let i = 0; i < px.length; i += 4) {
+            const r = px[i], g = px[i + 1], b = px[i + 2];
+            const m = r > b ? r : b;
+            const diff = g - m;
+            if (diff > KEY_SOFT) {
+                const a = diff >= KEY_HARD ? 0 : 1 - (diff - KEY_SOFT) / (KEY_HARD - KEY_SOFT);
+                px[i + 3] = a * 255;
+                px[i + 1] = m;           // quita el reflejo verde de los bordes
+            }
+        }
+        ctx.putImageData(img, 0, 0);
+    }
+    if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(drawFrame);
+    else requestAnimationFrame(drawFrame);
+}
+
 async function start() {
-    if (!overlay) return;
+    if (!overlay || !canvas) return;
     running = true;
+
+    // El video empieza a cargarse ya (durante la animación) y se reproduce al aparecer
+    video = document.createElement('video');
+    video.src = VIDEO_SRC;
+    video.preload = 'auto';
+    video.playsInline = true;
+    video.load();
 
     eat(true);
     body.classList.add('is-eaten');
     await wait(SWALLOW_MS);
 
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
     overlay.hidden = false;
     requestAnimationFrame(() => overlay.classList.add('is-on'));
-    player = document.createElement('iframe');
-    player.className = 'oiia__player';
-    player.src = YT_SRC;
-    player.allow = 'autoplay; encrypted-media';
-    player.title = 'OIIA OIIA';
-    player.tabIndex = -1;
-    overlay.append(player);
+    drawing = true;
+    try {
+        await video.play();
+    } catch {
+        // si el navegador no deja reproducir con sonido, se reproduce sin sonido
+        video.muted = true;
+        video.play().catch(() => {});
+    }
+    drawFrame();
     await wait(SHOW_MS);
 
     overlay.classList.remove('is-on');
-    player?.remove();
-    player = null;
     eat(false);
     body.classList.remove('is-eaten');
     await wait(800);
+    drawing = false;
+    video.pause();
+    video.removeAttribute('src');
+    video.load();
+    video = null;
     overlay.hidden = true;
     running = false;
 }

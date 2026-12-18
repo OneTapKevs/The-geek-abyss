@@ -691,20 +691,9 @@ body.is-eaten .hero {
     transition: opacity 0.6s ease;
 }
 .oiia.is-on { opacity: 1; }
-.oiia__player {
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    width: 200px;
-    height: 113px;
-    border: 0;
-    opacity: 0;
-    pointer-events: none;
-}
-.oiia img {
-    width: min(60vw, 320px);
+.oiia__video {
+    width: min(96vw, 170vh);
     height: auto;
-    image-rendering: auto;
 }
 
 /* ---------- Pantallas medianas: la barra se desplaza en horizontal ---------- */
