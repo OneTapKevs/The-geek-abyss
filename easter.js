@@ -1,12 +1,12 @@
 // Easter egg: con "Próximamente" abierto, 5 clics seguidos sobre el agujero
 // negro hacen que se coma toda la web. Queda todo en negro, aparece el video
-// del gato OIIA (con el fondo verde borrado en vivo) con su música y a los
-// 20 segundos la web vuelve a la normalidad.
+// del gato OIIA (con el fondo verde borrado en vivo) con su música, completo,
+// y al terminar la web vuelve a la normalidad (Escape lo termina antes).
 
 const CLICKS_NEEDED = 5;
 const MAX_GAP_MS = 700;        // tiempo máximo entre clics para contarlos seguidos
 const SWALLOW_MS = 2600;       // lo que tarda el agujero en "comerse" la web
-const SHOW_MS = 20_000;        // tiempo que se queda el gato
+const FALLBACK_MS = 20_000;    // si el video no carga, cuánto se queda la pantalla en negro
 const VIDEO_SRC = 'assets/oiia.mp4';
 
 // Chroma key: cuánto más verde que rojo/azul debe ser un píxel para borrarlo
@@ -106,7 +106,18 @@ async function start() {
         video.play().catch(() => {});
     }
     drawFrame();
-    await wait(SHOW_MS);
+    // Se reproduce el video completo; al terminar (o con Escape) vuelve la web
+    await new Promise((resolve) => {
+        const done = () => {
+            document.removeEventListener('keydown', onKey);
+            resolve();
+        };
+        const onKey = (e) => { if (e.key === 'Escape') done(); };
+        document.addEventListener('keydown', onKey);
+        video.addEventListener('ended', done, { once: true });
+        video.addEventListener('error', () => setTimeout(done, FALLBACK_MS), { once: true });
+        if (video.error) setTimeout(done, FALLBACK_MS);
+    });
 
     overlay.classList.remove('is-on');
     eat(false);
