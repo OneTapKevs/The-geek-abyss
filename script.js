@@ -50,6 +50,7 @@ const fragmentShader = `
     uniform float uDiscIntensity;
     uniform vec3 uDiscColor;
     uniform vec2 uOffset;   // desplazamiento del agujero negro en pantalla (descentrado)
+    uniform float uZoom;    // tamaño aparente del agujero negro (1 = normal)
 
     varying vec2 vUv;
 
@@ -90,6 +91,7 @@ const fragmentShader = `
         vec2 uv = vUv * 2.0 - 1.0;
         uv.x *= iResolution.x / iResolution.y;
         uv -= uOffset;
+        uv /= uZoom;
 
         vec3 ro = iCameraPos;
         vec3 rd = normalize(iCameraDir + uv.x * iCameraRight + uv.y * iCameraUp);
@@ -253,7 +255,9 @@ document.addEventListener('geekabyss:view', (e) => {
 
 function computeOffset(target) {
     const aspect = window.innerWidth / window.innerHeight;
-    if (currentView === 'server' || currentView === 'drive') {
+    if (currentView === 'soon') {
+        target.set(0.0, -0.2);             // "Próximamente": centrado bajo la barra
+    } else if (currentView === 'server' || currentView === 'drive') {
         if (aspect >= 1) target.set(-Math.min(0.42 * aspect, 0.8), -0.15);
         else target.set(0.0, 0.55);
     } else if (aspect >= 1) target.set(Math.min(0.3 * aspect, 0.6), -0.22);
@@ -283,7 +287,8 @@ function initSim(bgTexture) {
         uDiscRadiusMax: { value: 6.0 },
         uDiscIntensity: { value: 1.5 },
         uDiscColor: { value: new THREE.Color(0.0, 0.0, 0.0) },
-        uOffset: { value: computeOffset(new THREE.Vector2()) }
+        uOffset: { value: computeOffset(new THREE.Vector2()) },
+        uZoom: { value: 1.0 }
     };
 
     const material = new THREE.ShaderMaterial({
@@ -319,6 +324,7 @@ function initSim(bgTexture) {
     const cameraRight = new THREE.Vector3();
 
 const offsetTarget = new THREE.Vector2();
+const ZOOM_SOON = 2.5;
 let simTime = 0;     // tiempo de simulación acumulado (nunca se reinicia)
 
 function animate() {
@@ -331,6 +337,11 @@ function animate() {
     // Desplazamiento suave del agujero negro hacia su posición objetivo
     computeOffset(offsetTarget);
     uniforms.uOffset.value.lerp(offsetTarget, 1 - Math.exp(-dt * 2.2));
+    // y crece hasta ocupar casi toda la pantalla en "Próximamente"
+    // en pantallas verticales se reduce para que no tape todo (depende del ancho)
+    const aspectNow = window.innerWidth / window.innerHeight;
+    const zoomTarget = currentView === 'soon' ? ZOOM_SOON * Math.min(1, aspectNow * 1.15) : 1.0;
+    uniforms.uZoom.value += (zoomTarget - uniforms.uZoom.value) * (1 - Math.exp(-dt * 1.6));
     const t = simTime;
 
     // Rotación lenta de la cámara

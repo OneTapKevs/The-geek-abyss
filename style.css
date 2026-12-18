@@ -445,6 +445,7 @@ body[data-view="server"] .hero {
     padding-right: clamp(1rem, 9vw, 11rem);
 }
 
+body[data-view="soon"] .panel__footer,
 body[data-view="server"] .panel__footer,
 body[data-view="drive"] .panel__footer { display: none; }
 
