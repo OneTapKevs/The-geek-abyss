@@ -23,6 +23,7 @@ function emit(view) {
 }
 
 function markNav(view) {
+    if (view === 'drive') view = 'server';   // Drive vive dentro de Server
     document.querySelectorAll('[data-view-toggle]').forEach((el) => {
         el.setAttribute('aria-pressed', String(el.dataset.viewToggle === view));
     });
