@@ -17,7 +17,23 @@ function setText(name, text) {
     if (el) el.textContent = text;
 }
 
+// ---- Drive ----
+const driveCard = document.querySelector('[data-drive]');
+
+function renderDrive(drive, updatedText) {
+    if (!driveCard) return;
+    const state = driveCard.querySelector('[data-drive-state]');
+    let s = 'unknown', label = 'Sin datos';
+    if (drive && drive.online === true) { s = 'online'; label = 'Online'; }
+    else if (drive && drive.online === false) { s = 'offline'; label = 'Offline'; }
+    else if (drive && drive.online === null) { s = 'offline'; label = 'Aún no disponible'; }
+    driveCard.dataset.state = s;
+    state.textContent = label;
+    driveCard.querySelector('[data-drive-updated]').textContent = updatedText;
+}
+
 function renderUnavailable(reason) {
+    renderDrive(null, reason);
     card.dataset.state = 'unknown';
     setText('state', 'Sin datos');
     setText('players', '–');
@@ -32,6 +48,7 @@ function render(data) {
     const mc = data?.minecraft;
     if (!mc || typeof mc.online !== 'boolean') {
         renderUnavailable('El monitor no devolvió datos del servidor.');
+        renderDrive(data?.drive, '');
         return;
     }
 
@@ -59,7 +76,9 @@ function render(data) {
     list.hidden = names.length === 0;
 
     const when = data?.checked_at ? new Date(data.checked_at * 1000) : new Date();
-    setText('updated', `Comprobado a las ${when.toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })}`);
+    const updated = `Comprobado a las ${when.toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })}`;
+    setText('updated', updated);
+    renderDrive(data?.drive, updated);
 }
 
 async function refresh() {
@@ -104,5 +123,5 @@ document.addEventListener('visibilitychange', () => {
     }
 });
 document.addEventListener('geekabyss:view', (e) => {
-    if (e.detail?.view === 'server') refresh();
+    if (e.detail?.view === 'server' || e.detail?.view === 'drive') refresh();
 });

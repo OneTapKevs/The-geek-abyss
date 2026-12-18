@@ -3,7 +3,10 @@
 // scripts (p. ej. el agujero negro) con el evento "geekabyss:view".
 
 const body = document.body;
-const panels = { server: document.getElementById('server-card') };
+const panels = {
+    server: document.getElementById('server-card'),
+    drive: document.getElementById('drive-card'),
+};
 const discord = document.querySelector('[data-discord]');
 
 function setView(view) {

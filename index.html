@@ -51,7 +51,7 @@
                 </li>
 
                 <li>
-                    <div class="nav-item" data-boost tabindex="0">
+                    <div class="nav-item" data-boost data-view-toggle="drive" role="button" tabindex="0" aria-pressed="false" aria-controls="drive-card">
                         <span class="nav-item__icon" aria-hidden="true">
                             <svg viewBox="0 0 24 24"><path d="M7 18.5h10.5a4 4 0 0 0 .6-7.95A5.75 5.75 0 0 0 7.1 9.1 4.75 4.75 0 0 0 7 18.5Z"/></svg>
                         </span>
@@ -155,6 +155,24 @@
                     <em data-copy-label>Copiar</em>
                 </button>
                 <p class="server-card__updated" data-mc-updated></p>
+            </section>
+
+            <section class="server-card" id="drive-card" aria-labelledby="drive-title" data-drive data-state="checking" hidden>
+                <button class="server-card__close" type="button" data-view-close aria-label="Volver">✕</button>
+                <p class="eyebrow">Drive</p>
+                <h2 id="drive-title">Abyss Drive</h2>
+                <p class="server-card__status" role="status" aria-live="polite">
+                    <span class="server-card__dot" aria-hidden="true"></span>
+                    <span data-drive-state>Comprobando…</span>
+                </p>
+
+                <p class="server-card__text">Espacio para guardar y compartir archivos de la comunidad, alojado en el mismo servidor que Minecraft.</p>
+
+                <button class="server-card__address" type="button" data-boost disabled>
+                    <span>Acceso</span>
+                    <strong data-drive-cta>Próximamente</strong>
+                </button>
+                <p class="server-card__updated" data-drive-updated></p>
             </section>
 
             <p class="panel__footer">si lees esto saluda a mogeko</p>

@@ -243,7 +243,7 @@ document.addEventListener('focusout', () => { blackHoleSpeed.hovering = 0; });
 
 // Posición del agujero negro: abajo a la derecha en pantallas anchas (el panel
 // de Discord va a la izquierda) y abajo en pantallas verticales.
-// En la vista "Server" el agujero negro se desplaza a la izquierda para dejar
+// En las vistas "Server" y "Drive" el agujero negro se desplaza a la izquierda para dejar
 // sitio al panel del servidor, con una transición suave (ver animate()).
 let currentView = 'home';
 document.addEventListener('geekabyss:view', (e) => {
@@ -253,7 +253,7 @@ document.addEventListener('geekabyss:view', (e) => {
 
 function computeOffset(target) {
     const aspect = window.innerWidth / window.innerHeight;
-    if (currentView === 'server') {
+    if (currentView === 'server' || currentView === 'drive') {
         if (aspect >= 1) target.set(-Math.min(0.42 * aspect, 0.8), -0.15);
         else target.set(0.0, 0.55);
     } else if (aspect >= 1) target.set(Math.min(0.3 * aspect, 0.6), -0.22);
