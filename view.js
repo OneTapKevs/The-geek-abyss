@@ -2,7 +2,7 @@
 // La vista activa se guarda en <body data-view="..."> y se avisa al resto de
 // scripts (p. ej. el agujero negro) con el evento "geekabyss:view".
 //
-// En la vista "Server" los paneles (Drive, Minecraft, Project Zomboid) forman
+// En la vista "Server" los paneles (Minecraft, Project Zomboid, Drive) forman
 // un carrusel: se cambia con la rueda del ratón, deslizando en táctil, con las
 // flechas del teclado o con las pestañas de arriba.
 
@@ -10,9 +10,9 @@ const body = document.body;
 const discord = document.querySelector('[data-discord]');
 const carousel = document.querySelector('[data-carousel]');
 const slides = [
-    { panel: document.getElementById('drive-card'), view: 'drive' },
     { panel: document.getElementById('server-card'), view: 'server' },
     { panel: document.getElementById('zomboid-card'), view: 'server' },
+    { panel: document.getElementById('drive-card'), view: 'drive' },
 ].filter((s) => s.panel);
 const tabs = [...document.querySelectorAll('[data-slide-to]')];
 const CAROUSEL_VIEWS = new Set(['server', 'drive']);
@@ -63,7 +63,7 @@ function setView(view) {
     const inCarousel = CAROUSEL_VIEWS.has(next);
     if (carousel) carousel.hidden = !inCarousel;
     if (inCarousel) {
-        showSlide(0);   // Server abre siempre en el primer panel (Drive)
+        showSlide(0);   // Server abre siempre en el primer panel (Minecraft)
         next = slides[0].view;
     }
     body.dataset.view = next;
