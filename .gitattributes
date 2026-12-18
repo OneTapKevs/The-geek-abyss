@@ -3,3 +3,4 @@
 status-api/*.py text eol=lf
 status-api/*.service text eol=lf
 status-api/*.example text eol=lf
+ddns/* text eol=lf

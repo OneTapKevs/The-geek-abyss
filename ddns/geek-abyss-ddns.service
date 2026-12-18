@@ -1,0 +1,14 @@
+[Unit]
+Description=The Geek Abyss - actualizar IP pública en Cloudflare
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/geek-abyss/ddns.env
+ExecStart=/usr/bin/python3 /opt/geek-abyss/ddns/cloudflare_ddns.py
+DynamicUser=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
