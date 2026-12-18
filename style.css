@@ -310,6 +310,11 @@ a.nav-item { cursor: pointer; }
     transition: stroke 0.2s ease;
 }
 
+/* iconos rellenos (logo de Discord) */
+.nav-item__icon svg.icon-fill { fill: var(--sel); stroke: none; width: 18px; height: 18px; }
+.nav-item:hover .nav-item__icon svg.icon-fill,
+.nav-item:focus-visible .nav-item__icon svg.icon-fill { fill: #fff; }
+
 .nav-item:hover .nav-item__icon svg,
 .nav-item:focus-visible .nav-item__icon svg { stroke: #fff; }
 
