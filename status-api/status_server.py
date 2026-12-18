@@ -240,6 +240,27 @@ def _clean_content(msg: dict) -> str:
     return text.replace("@everyone", "@todos").replace("@here", "@aquí")
 
 
+def _unwrap(msg: dict) -> dict:
+    """Mensajes reenviados: el contenido real viene en message_snapshots."""
+    snaps = msg.get("message_snapshots") or []
+    if not msg.get("content") and snaps:
+        inner = (snaps[0] or {}).get("message") or {}
+        return dict(msg, content=inner.get("content") or "", embeds=inner.get("embeds") or [],
+                    attachments=inner.get("attachments") or [], mentions=inner.get("mentions") or [])
+    poll = msg.get("poll")
+    if not msg.get("content") and poll:
+        q = ((poll.get("question") or {}).get("text") or "").strip()
+        opts = [((a.get("poll_media") or {}).get("text") or "").strip() for a in poll.get("answers") or []]
+        return dict(msg, content="**Encuesta:** " + q + "".join("\n- " + o for o in opts if o))
+    if not msg.get("content") and msg.get("sticker_items"):
+        return dict(msg, content="(sticker: " + ", ".join(s.get("name", "") for s in msg["sticker_items"]) + ")")
+    return msg
+
+
+def _has_body(m: dict) -> bool:
+    return bool(m.get("content") or m.get("embeds") or m.get("attachments"))
+
+
 def _public_message(msg: dict) -> dict:
     author = msg.get("author") or {}
     avatar = None
@@ -286,11 +307,24 @@ def get_announcements() -> dict:
             return cached
         try:
             raw = _discord_get(f"/channels/{ANNOUNCE_CHANNEL_ID}/messages?limit={ANNOUNCE_LIMIT}")
+            # Se muestran los mensajes con contenido (normales, respuestas, de bots o
+            # comandos y publicaciones seguidas); se omiten avisos del sistema
+            # como "fijó un mensaje" o "se unió".
+            unwrapped = [_unwrap(m) for m in raw]
             messages = [
-                _public_message(m) for m in raw
-                if m.get("type") in (0, 19)          # mensajes normales y respuestas
+                _public_message(m) for m in unwrapped
+                if m.get("type") in (0, 19, 20, 23) and _has_body(m)
             ]
-            data = {"configured": True, "checked_at": int(now), "messages": messages}
+            data = {"configured": True, "checked_at": int(now), "fetched": len(raw), "messages": messages}
+            # Diagnóstico sin datos privados: solo tipo y qué partes traía el mensaje omitido
+            skipped = [
+                {"type": m.get("type"), "empty": not _has_body(m), "flags": m.get("flags"),
+                 "keys": sorted(k for k in ("message_snapshots", "poll", "sticker_items", "components",
+                                            "message_reference", "thread") if m.get(k))}
+                for m in raw if not any(x["id"] == m.get("id") for x in messages)
+            ]
+            if skipped:
+                data["skipped"] = skipped   # solo tipo y si venía vacío (sirve para diagnosticar)
             _ann_cache.update(at=now, data=data, retry_at=0.0)
             return data
         except urllib.error.HTTPError as e:
