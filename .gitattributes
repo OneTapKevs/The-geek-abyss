@@ -1,0 +1,5 @@
+# Archivos que se ejecutan en Linux: siempre con finales de línea LF
+*.sh text eol=lf
+status-api/*.py text eol=lf
+status-api/*.service text eol=lf
+status-api/*.example text eol=lf
