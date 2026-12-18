@@ -2,7 +2,7 @@
 // La vista activa se guarda en <body data-view="..."> y se avisa al resto de
 // scripts (p. ej. el agujero negro) con el evento "geekabyss:view".
 //
-// En la vista "Server" los paneles (Minecraft, Drive, Project Zomboid) forman
+// En la vista "Server" los paneles (Drive, Minecraft, Project Zomboid) forman
 // un carrusel: se cambia con la rueda del ratón, deslizando en táctil, con las
 // flechas del teclado o con las pestañas de arriba.
 
@@ -10,8 +10,8 @@ const body = document.body;
 const discord = document.querySelector('[data-discord]');
 const carousel = document.querySelector('[data-carousel]');
 const slides = [
-    { panel: document.getElementById('server-card'), view: 'server' },
     { panel: document.getElementById('drive-card'), view: 'drive' },
+    { panel: document.getElementById('server-card'), view: 'server' },
     { panel: document.getElementById('zomboid-card'), view: 'server' },
 ].filter((s) => s.panel);
 const tabs = [...document.querySelectorAll('[data-slide-to]')];
@@ -57,12 +57,16 @@ function goToSlide(index, dir) {
 }
 
 function setView(view) {
-    const next = body.dataset.view === view ? 'home' : view;
-    body.dataset.view = next;
+    const inServers = CAROUSEL_VIEWS.has(body.dataset.view);
+    let next = (inServers && CAROUSEL_VIEWS.has(view)) || body.dataset.view === view ? 'home' : view;
 
     const inCarousel = CAROUSEL_VIEWS.has(next);
     if (carousel) carousel.hidden = !inCarousel;
-    if (inCarousel) showSlide(slides.findIndex((s) => s.view === next));
+    if (inCarousel) {
+        showSlide(0);   // Server abre siempre en el primer panel (Drive)
+        next = slides[0].view;
+    }
+    body.dataset.view = next;
     if (discord) discord.hidden = next !== 'home';
 
     markNav(next);
