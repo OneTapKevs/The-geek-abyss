@@ -59,7 +59,7 @@ function render(data) {
 
 async function refresh() {
     if (!API_BASE) {
-        renderUnavailable('Monitor de estado sin configurar.');
+        renderUnavailable('si lees esto saluda a mogeko');
         return;
     }
     const ctrl = new AbortController();
