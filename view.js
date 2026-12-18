@@ -32,6 +32,14 @@ document.querySelectorAll('[data-view-toggle]').forEach((el) => {
     });
 });
 
+// "The Geek Abyss" en la barra superior: vuelve a la vista inicial
+document.querySelectorAll('[data-view-home]').forEach((el) => {
+    el.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (body.dataset.view !== 'home') setView('home');
+    });
+});
+
 document.querySelectorAll('[data-view-close]').forEach((el) => {
     el.addEventListener('click', () => setView('home'));
 });
